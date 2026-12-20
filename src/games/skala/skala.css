@@ -1,0 +1,480 @@
+/* Skala – Styles. Besitzer: Spiele-Agent "skala". Alle Klassen beginnen mit skala- */
+.skala-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  max-width: 460px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+.skala-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kreide-3);
+}
+.skala-meta__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--kreide-3);
+}
+.skala-meta__sd {
+  margin-left: 4px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--rot);
+  color: #fff;
+  letter-spacing: 0.08em;
+  animation: skala-pulse 1.2s ease-in-out infinite;
+}
+
+/* Gezogene Karte */
+.skala-card {
+  position: relative;
+  padding: 12px 16px 14px;
+  border-radius: var(--r-card);
+  background: rgba(5, 18, 15, 0.62);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong), var(--schatten-weit);
+  text-align: center;
+  animation: skala-cardin 0.6s var(--ease-spring) both;
+  transform-origin: 50% 0;
+}
+.skala-card__about {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gelb);
+}
+.skala-card__pair {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+.skala-card__l {
+  text-align: right;
+  color: #ffb3aa;
+}
+.skala-card__r {
+  text-align: left;
+  color: #a8f0c9;
+}
+.skala-card__vs {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--kreide-3);
+}
+
+/* Scheibe */
+.skala-dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.45));
+}
+.skala-dial.is-interactive {
+  touch-action: none;
+  cursor: grab;
+}
+.skala-dial__mow path {
+  fill: rgba(255, 255, 255, 0.04);
+}
+.skala-dial__chalk {
+  stroke: var(--kreide);
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+.skala-dial__seg path {
+  stroke: rgba(7, 28, 23, 0.55);
+  stroke-width: 1.2;
+}
+.skala-dial__seg--2 path {
+  fill: #e6efe8;
+}
+.skala-dial__seg--3 path {
+  fill: #ffe58f;
+}
+.skala-dial__seg--4 path {
+  fill: var(--gelb);
+}
+.skala-dial__seg text {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 25px;
+  fill: var(--gelb-ink);
+  text-anchor: middle;
+}
+.skala-dial__seg.is-hit path {
+  stroke: #fff;
+  stroke-width: 3.5;
+  animation: skala-hit 0.9s ease-in-out 3;
+}
+.skala-dial__flap {
+  transform-box: view-box;
+  transition: transform 1.05s cubic-bezier(0.65, 0, 0.25, 1);
+}
+.skala-dial.is-peek .skala-dial__flap {
+  transition-duration: 0.24s;
+}
+.skala-dial.is-open .skala-dial__flap {
+  transform: rotate(180deg);
+}
+.skala-dial__flapline {
+  fill: none;
+  stroke: rgba(238, 245, 239, 0.16);
+  stroke-width: 2;
+  stroke-dasharray: 2 7;
+  stroke-linecap: round;
+}
+.skala-dial__hold {
+  font-family: var(--font-ui);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  fill: var(--gelb);
+  text-anchor: middle;
+  animation: skala-pulse 1.6s ease-in-out infinite;
+}
+.skala-dial__needle {
+  transform-box: view-box;
+  transition: transform 0.55s var(--ease-spring);
+}
+.skala-dial.is-interactive .skala-dial__needle {
+  transition: transform 0.06s linear;
+}
+.skala-dial__shadow {
+  fill: rgba(0, 0, 0, 0.35);
+}
+.skala-dial__arm {
+  fill: var(--rot);
+  stroke: #8f1a10;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.skala-dial__knob-ring {
+  fill: var(--rot-tief);
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 1.5;
+}
+.skala-dial__knob-face {
+  fill: var(--rot);
+}
+.skala-dial__knob-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.skala-dial__knob-cap {
+  fill: rgba(255, 255, 255, 0.85);
+}
+
+.skala-holdwrap {
+  border-radius: var(--r-card);
+  transition: transform 0.15s ease-out;
+}
+.skala-holdwrap.is-down {
+  transform: scale(0.985);
+}
+
+.skala-dialwrap {
+  position: relative;
+}
+
+/* Beschriftung links/rechts */
+.skala-labels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: -6px;
+}
+.skala-labels > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 7px 11px;
+  border-radius: var(--r-btn);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.skala-labels b {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.skala-labels__l {
+  background: rgba(255, 77, 61, 0.18);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 77, 61, 0.7);
+  color: #ffd3cd;
+}
+.skala-labels__r {
+  justify-content: flex-end;
+  text-align: right;
+  background: rgba(57, 217, 138, 0.15);
+  box-shadow: inset 0 0 0 1.5px rgba(57, 217, 138, 0.65);
+  color: #c9f7df;
+}
+
+/* Rollen */
+.skala-roles {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.skala-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+.skala-role:last-child {
+  flex-direction: row-reverse;
+  text-align: right;
+}
+.skala-role span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skala-role small {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kreide-3);
+}
+.skala-roles__arrow {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--gelb);
+}
+.skala-note,
+.skala-rule,
+.skala-sub {
+  margin: 0;
+  text-align: center;
+  color: var(--kreide-2);
+  font-size: var(--fs-small);
+}
+.skala-rule {
+  margin-top: auto;
+  font-size: var(--fs-micro);
+  color: var(--kreide-3);
+}
+.skala-redraw {
+  display: flex;
+  justify-content: center;
+}
+.skala-sub--drum {
+  color: var(--gelb);
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: skala-pulse 0.6s ease-in-out infinite;
+}
+
+/* Geheim-Screen */
+.skala-secret {
+  margin: 4px 0 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.skala-secret b {
+  color: var(--gelb);
+}
+.skala-cluefield {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--kreide-3);
+}
+
+/* Rater-Zeile & Hinweis */
+.skala-rater {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 800;
+  font-size: 17px;
+}
+.skala-rater__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.4);
+}
+.skala-bubble {
+  position: relative;
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 8px 18px 8px 10px;
+  border-radius: 999px;
+  background: var(--kreide);
+  color: var(--rasen-900);
+  box-shadow: var(--schatten-weit);
+  animation: skala-pop 0.4s var(--ease-spring) both;
+}
+.skala-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 14px;
+  height: 14px;
+  background: var(--kreide);
+  transform: translateX(-50%) rotate(45deg);
+  border-radius: 2px;
+}
+.skala-bubble q {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 28px;
+  line-height: 1;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.skala-bubble__oral {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* Punkte-Einblendung */
+.skala-points {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: skala-points 0.7s var(--ease-spring) both;
+}
+.skala-points b {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 84px;
+  line-height: 0.9;
+  color: var(--gelb);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.45), 0 0 30px rgba(255, 210, 63, 0.45);
+}
+.skala-points span {
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: rgba(5, 18, 15, 0.8);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.skala-points--0 b {
+  color: var(--rot);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
+}
+
+@keyframes skala-cardin {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateX(-70deg) translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes skala-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+@keyframes skala-hit {
+  50% {
+    stroke-width: 7;
+  }
+}
+@keyframes skala-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes skala-points {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20%) scale(0.4);
+  }
+}
+
+@media (max-height: 700px) {
+  .skala-stage {
+    gap: 8px;
+  }
+  .skala-card__pair {
+    font-size: 21px;
+  }
+  .skala-secret {
+    font-size: 28px;
+  }
+  .skala-bubble q {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skala-card,
+  .skala-bubble,
+  .skala-points,
+  .skala-dial__seg.is-hit path,
+  .skala-meta__sd,
+  .skala-dial__hold,
+  .skala-sub--drum {
+    animation: none;
+  }
+  .skala-dial__flap {
+    transition-duration: 0.01s;
+  }
+  .skala-dial__needle {
+    transition: none;
+  }
+}
