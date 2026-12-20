@@ -1,0 +1,602 @@
+/* App-Bildschirme. Präfix app-. Besitzer: Lead. */
+.app-page {
+  min-height: 100dvh;
+  padding: calc(8px + var(--safe-top)) var(--pad-x) calc(120px + var(--safe-bottom));
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+/* Kopfzeilen */
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 -10px 6px;
+}
+.app-bar__title {
+  flex: 1;
+  text-align: center;
+  font-size: 26px;
+}
+.app-home__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8px 0 -4px;
+}
+.app-kaderbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 14px 4px 8px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  color: var(--kreide);
+  font-weight: 650;
+  font-size: 15px;
+}
+.app-kaderbtn__stack {
+  display: inline-flex;
+}
+.app-kaderbtn__stack .ui-jersey + .ui-jersey {
+  margin-left: -9px;
+}
+
+/* Wortmarke */
+.app-hero {
+  position: relative;
+  padding: 26px 0 22px;
+}
+.app-hero__mark {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(78px, 25vw, 128px);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+.app-hero__mark span:last-child {
+  color: var(--gelb);
+  padding-left: 0.42em;
+}
+.app-hero__line {
+  /* die Abseitslinie: gestrichelte Kreide, quer durch die Marke */
+  position: absolute;
+  top: 6px;
+  bottom: 30px;
+  left: 37%;
+  width: 0;
+  border-left: 3px dashed rgba(238, 245, 239, 0.4);
+  transform: rotate(8deg);
+}
+.app-flag {
+  position: absolute;
+  right: 4px;
+  top: 14px;
+  width: 58px;
+  height: auto;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+}
+.app-flag__cloth {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: app-wave 2.4s ease-in-out infinite;
+}
+@keyframes app-wave {
+  0%,
+  100% {
+    transform: translate(7.4px, 6px) skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: translate(7.4px, 6px) skewY(-7deg) scaleX(0.9);
+  }
+}
+.app-hero__claim {
+  max-width: 24em;
+  margin-top: 16px;
+  color: var(--kreide-2);
+  font-size: 17px;
+}
+
+/* Einstieg ohne Kader */
+.app-cta {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: var(--r-card);
+  background: rgba(255, 210, 63, 0.1);
+  box-shadow: inset 0 0 0 2px rgba(255, 210, 63, 0.55);
+}
+
+/* Spielplan */
+.app-cat {
+  margin-top: 22px;
+}
+.app-cat__title {
+  margin-bottom: 8px;
+  font-size: 30px;
+  font-weight: 800;
+}
+.app-games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1.5px solid var(--kreide-line);
+}
+.app-game {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 2px;
+  border: 0;
+  border-bottom: 1.5px solid var(--kreide-line);
+  background: transparent;
+  text-align: left;
+  color: var(--kreide);
+}
+.app-game:active {
+  background: rgba(238, 245, 239, 0.06);
+}
+.app-game__pic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  color: var(--kreide);
+}
+.app-game__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.app-game__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 25px;
+  line-height: 1;
+}
+.app-game__soon {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(238, 245, 239, 0.1);
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-weight: 600;
+  font-size: 11.5px;
+  color: var(--kreide-2);
+}
+.app-game__short {
+  color: var(--kreide-2);
+  font-size: 14.5px;
+  line-height: 1.35;
+}
+.app-game__meta {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--kreide-3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+}
+.app-game.is-soon .app-game__pic,
+.app-game.is-soon .app-game__short {
+  opacity: 0.55;
+}
+.app-foot {
+  margin-top: 34px;
+  color: var(--kreide-3);
+  font-size: 13px;
+}
+
+/* Kader */
+.app-intro {
+  color: var(--kreide-2);
+  margin-bottom: 12px;
+}
+.app-roster {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.app-roster__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 10px 4px;
+  border: 0;
+  border-bottom: 1.5px solid var(--kreide-line);
+  background: transparent;
+  color: var(--kreide-2);
+  text-align: left;
+}
+.app-roster__name {
+  flex: 1;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  color: var(--kreide);
+}
+.app-empty {
+  padding: 30px 0;
+  color: var(--kreide-2);
+  text-align: center;
+}
+.app-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.app-editor__preview {
+  display: grid;
+  place-items: center;
+  padding: 4px 0 6px;
+}
+.app-label {
+  margin-top: 8px;
+  font-weight: 650;
+  font-size: 14px;
+  color: var(--kreide-2);
+}
+.app-error {
+  color: var(--rot);
+  font-size: 14px;
+}
+.app-swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.app-swatches--small {
+  grid-template-columns: repeat(11, 1fr);
+  gap: 6px;
+}
+.app-swatch {
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgba(0, 0, 0, 0.3);
+}
+.app-swatch.is-on {
+  box-shadow: 0 0 0 3px var(--rasen-800), 0 0 0 5.5px var(--kreide);
+}
+.app-kits {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.app-kit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 11.5px;
+  color: var(--kreide-2);
+}
+.app-kit.is-on {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  color: var(--kreide);
+}
+.app-editor__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* klebende Daumenzone */
+.app-sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-frame);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 26px var(--pad-x) calc(14px + var(--safe-bottom));
+  background: linear-gradient(to top, var(--rasen-950) 62%, transparent);
+}
+.app-sticky--row {
+  flex-direction: row;
+}
+.app-sticky--row > * {
+  flex: 1;
+}
+.app-sticky__note {
+  text-align: center;
+  color: var(--kreide-2);
+  font-size: 14.5px;
+}
+
+/* Lobby */
+.app-lobby__hero {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 0 4px;
+}
+.app-lobby__pic {
+  display: grid;
+  place-items: center;
+  width: 86px;
+  height: 86px;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 2px var(--kreide-line-strong);
+}
+.app-lobby__short {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.app-lobby__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 8px;
+  color: var(--kreide-2);
+  font-size: 14px;
+}
+.app-lobby__facts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.app-block {
+  margin-top: 22px;
+}
+.app-block__title {
+  margin-bottom: 10px;
+  font-size: 25px;
+}
+.app-block__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.app-block__row .app-block__title {
+  margin: 0;
+}
+.app-block__tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.app-rules {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: r;
+}
+.app-rules li {
+  position: relative;
+  padding: 8px 0 8px 36px;
+  border-top: 1px solid var(--kreide-line);
+  counter-increment: r;
+}
+.app-rules li::before {
+  content: counter(r);
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 24px;
+  color: var(--gelb);
+}
+.app-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 4px 14px 4px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  color: var(--kreide-2);
+  font-weight: 650;
+}
+.app-chip.is-on {
+  background: rgba(255, 210, 63, 0.14);
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  color: var(--kreide);
+}
+.app-chip__order {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  font-size: 12.5px;
+}
+.app-chip--add {
+  padding-left: 12px;
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  border: 1.5px dashed transparent;
+}
+.app-hint {
+  margin-top: 8px;
+  color: var(--kreide-3);
+  font-size: 13.5px;
+}
+.app-teams {
+  display: grid;
+  gap: 10px;
+}
+.app-team {
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+}
+.app-team__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+}
+.app-team__player {
+  display: block;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  font-weight: 600;
+}
+.app-team__player:active {
+  background: rgba(238, 245, 239, 0.08);
+}
+.app-team__empty {
+  padding: 6px 8px;
+  color: var(--kreide-3);
+  font-size: 14px;
+}
+.app-settings {
+  display: grid;
+  gap: 14px;
+}
+.app-setting {
+  display: grid;
+  gap: 8px;
+}
+.app-setting--number,
+.app-setting--toggle {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+.app-setting__label {
+  font-weight: 650;
+}
+.app-setting__hint {
+  grid-column: 1 / -1;
+  color: var(--kreide-3);
+  font-size: 13px;
+}
+.app-options {
+  display: grid;
+  gap: 6px;
+}
+.app-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  text-align: left;
+}
+.app-option.is-on {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+}
+.app-option small {
+  color: var(--kreide-2);
+  font-size: 13px;
+}
+
+/* Siegerscreen */
+.app-result__stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 0 20px;
+}
+.app-result__lead {
+  color: var(--kreide-2);
+  font-weight: 650;
+}
+.app-result__jerseys {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0 4px;
+  animation: ui-pop 0.6s var(--ease-spring) 1.1s both;
+}
+.app-result__name {
+  font-size: clamp(54px, 16vw, 90px);
+  font-weight: 900;
+  line-height: 0.92;
+  color: var(--gelb);
+  overflow-wrap: anywhere;
+  animation: ui-pop 0.6s var(--ease-spring) 1.25s both;
+}
+.app-result__headline {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+}
+.app-result__detail {
+  margin-top: 6px;
+  color: var(--kreide-2);
+}
+.app-table {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.app-table li {
+  display: grid;
+  grid-template-columns: 30px auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 4px;
+  border-top: 1px solid var(--kreide-line);
+}
+.app-table li.is-win .app-table__name {
+  color: var(--gelb);
+}
+.app-table__pos {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--kreide-3);
+}
+.app-table__name {
+  font-weight: 700;
+}
+.app-table__score {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 26px;
+}

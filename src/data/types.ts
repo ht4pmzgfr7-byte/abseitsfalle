@@ -58,6 +58,10 @@ export interface LeagueRec {
   name: string;
   country: CountryCode;
   tier: number;
+  /** Kurzname für enge Layouts, z. B. 'BL', 'PL' */
+  short?: string;
+  /** Stabiler Schlüssel unabhängig von der QID, z. B. 'bl1', 'pl', 'laliga' (siehe docs/data.md) */
+  key?: string;
 }
 
 /** Bedingungen für Raster-Spiele (Tic Tac Toe, 4 gewinnt) und Filter */
@@ -106,6 +110,24 @@ export interface FootballDb {
   nationName(code: CountryCode): string;
   /** Vereine eines Spielers als Records, chronologisch */
   clubsOf(p: PlayerRec): ClubRec[];
+
+  // --- Ergänzungen (optional nutzbar) ---
+  /** Liga über stabilen Schlüssel ('bl1', 'pl', …) */
+  leagueByKey(key: string): LeagueRec | undefined;
+  /** Alle Spieler, die je für den Verein gespielt haben (nach fame absteigend) */
+  playersOfClub(clubId: string): PlayerRec[];
+  /** Alle Spieler mit dieser Nation (nach fame absteigend) */
+  playersOfNation(code: CountryCode): PlayerRec[];
+  /** Vereine, die aktuell in der Liga spielen (nach fame absteigend) */
+  clubsInLeague(leagueId: string): ClubRec[];
+  /** Mitspieler (gleicher Verein, überlappende Jahre), nach fame absteigend */
+  teammatesOf(p: PlayerRec): PlayerRec[];
+  /** Waren a und b Mitspieler? */
+  wereTeammates(a: PlayerRec, b: PlayerRec): boolean;
+  /** Anzahl unterschiedlicher Vereine (ohne Leihen doppelt zu zählen) */
+  clubCount(p: PlayerRec): number;
+  /** Deutsche Positionsbezeichnung, kurz ('Sturm') oder lang ('Stürmer') */
+  positionName(pos: Position, long?: boolean): string;
 }
 
 export type DbStatus = 'idle' | 'loading' | 'ready' | 'error';
