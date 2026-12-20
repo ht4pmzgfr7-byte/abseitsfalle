@@ -1,0 +1,429 @@
+/* Vier gewinnt. Besitzer: Spiele-Agent „Raster“. Alle Klassen mit Präfix viergewinnt- */
+
+.viergewinnt-loading {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+.viergewinnt-stage {
+  --viergewinnt-rowhead: clamp(40px, 12vw, 48px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.viergewinnt-strip {
+  min-height: 62px;
+  display: flex;
+  flex-direction: column;
+}
+.viergewinnt-strip > * {
+  flex: 1;
+}
+.viergewinnt-kind {
+  animation: viergewinnt-slide 0.35s var(--ease-out);
+}
+
+.viergewinnt-dbl {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  animation: viergewinnt-blink 1s ease-in-out infinite;
+}
+
+/* Intro / Ergebnis / Urteil */
+.viergewinnt-intro,
+.viergewinnt-result,
+.viergewinnt-verdict {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px;
+  border-radius: var(--r-card);
+  background: rgba(5, 18, 15, 0.82);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  animation: viergewinnt-slide 0.4s var(--ease-out);
+}
+.viergewinnt-intro__no {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 66px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  line-height: 1;
+}
+.viergewinnt-intro__no span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.viergewinnt-intro__no b {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+}
+.viergewinnt-intro__text {
+  min-width: 0;
+}
+.viergewinnt-intro__text p {
+  margin: 0;
+}
+.viergewinnt-intro__start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 24px;
+  line-height: 1.1;
+}
+.viergewinnt-intro__start i {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--sc);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--sc) 35%, transparent);
+}
+.viergewinnt-intro__hint {
+  font-size: var(--fs-small);
+  line-height: 1.3;
+  color: var(--kreide-2);
+}
+.viergewinnt-intro__note {
+  margin-top: 4px !important;
+  font-size: var(--fs-micro);
+  line-height: 1.3;
+  color: var(--gelb);
+}
+
+.viergewinnt-result {
+  --sc: var(--gelb);
+  padding: 8px 14px;
+  background: color-mix(in srgb, var(--sc) 24%, rgba(5, 18, 15, 0.86));
+  box-shadow: inset 0 0 0 2px var(--sc), 0 0 28px -8px var(--sc);
+  animation: viergewinnt-pop 0.5s var(--ease-spring) 0.5s both;
+}
+.viergewinnt-result.is-draw {
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+}
+.viergewinnt-result__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.viergewinnt-result__lead {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kreide-2);
+}
+.viergewinnt-result__head {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 27px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.viergewinnt-result__hint {
+  font-size: var(--fs-micro);
+  color: var(--kreide-2);
+}
+.viergewinnt-result__score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 38px;
+  line-height: 1;
+  color: var(--gelb);
+}
+.viergewinnt-result__score span {
+  font-size: 28px;
+  color: var(--kreide-3);
+}
+
+.viergewinnt-verdict {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(60, 10, 6, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--rot);
+}
+.viergewinnt-verdict__head {
+  margin: 0;
+  font-size: var(--fs-small);
+}
+.viergewinnt-verdict__head b {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 900;
+}
+.viergewinnt-verdict__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+/* ---------- Brett-Layout ---------- */
+.viergewinnt-wrap {
+  display: grid;
+  grid-template-columns: var(--viergewinnt-rowhead) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 4px;
+  row-gap: 6px;
+  margin: 0 calc(var(--pad-x) * -1 + 6px);
+}
+.viergewinnt-corner {
+  display: grid;
+  place-items: center;
+  color: var(--kreide-3);
+}
+.viergewinnt-cols {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.viergewinnt-rows {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  gap: 0;
+}
+
+/* Kopfzellen (Klassen kommen aus ../tictactoe/parts: tictactoe-head--col/row) */
+.viergewinnt-cols .tictactoe-head--col {
+  gap: 3px;
+  padding: 4px 1px 5px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.viergewinnt-cols .tictactoe-head--col.tictactoe-head--club {
+  background: color-mix(in srgb, var(--cc) 30%, transparent);
+}
+.viergewinnt-cols .tictactoe-head--col:active {
+  background: rgba(255, 210, 63, 0.2);
+}
+.viergewinnt-cols .tictactoe-head__label,
+.viergewinnt-rows .tictactoe-head__label {
+  font-size: 11px;
+  -webkit-line-clamp: 2;
+}
+.viergewinnt-cols .tictactoe-head__label.is-s,
+.viergewinnt-rows .tictactoe-head__label.is-s {
+  font-size: 10px;
+}
+.viergewinnt-cols .tictactoe-head__label.is-xs,
+.viergewinnt-rows .tictactoe-head__label.is-xs {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+.viergewinnt-rows .tictactoe-head--row {
+  gap: 2px;
+  padding: 2px 0;
+  border-radius: 10px 0 0 10px;
+}
+.viergewinnt-rows .tictactoe-head--row.tictactoe-head--club {
+  background: color-mix(in srgb, var(--cc) 26%, transparent);
+}
+.viergewinnt-rows .tictactoe-head--born .tictactoe-head__icon {
+  min-height: 0;
+}
+
+/* ---------- Brett ---------- */
+.viergewinnt-board {
+  position: relative;
+  aspect-ratio: 7 / 6;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1.5px var(--kreide-line-strong), 0 18px 40px -14px rgba(0, 0, 0, 0.8), 0 0 60px -20px rgba(246, 255, 240, 0.18);
+}
+.viergewinnt-stones,
+.viergewinnt-marks,
+.viergewinnt-hits {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, 1fr);
+}
+.viergewinnt-stones {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #020c09;
+}
+.viergewinnt-slot {
+  display: grid;
+  place-items: center;
+}
+.viergewinnt-stone {
+  --oc: var(--gelb);
+  --oi: #fff;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--oc);
+  color: var(--oi);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(11px, 3.4vw, 15px);
+  letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 3px rgba(0, 0, 0, 0.16), inset 0 0 0 6px color-mix(in srgb, var(--oc) 80%, #fff), inset 0 -5px 0 rgba(0, 0, 0, 0.22),
+    inset 0 4px 0 rgba(255, 255, 255, 0.22);
+}
+.viergewinnt-stone.is-ghost {
+  opacity: 0.4;
+  animation: viergewinnt-ghost 1s ease-in-out infinite;
+}
+.viergewinnt-stone.is-drop {
+  animation: viergewinnt-drop calc(var(--dur) * 1.9) both;
+}
+.viergewinnt-stone.is-pop {
+  animation: viergewinnt-pop 0.45s var(--ease-spring);
+}
+
+.viergewinnt-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.viergewinnt-face path:first-child {
+  fill: #0c2e25;
+}
+.viergewinnt-face__rings {
+  fill: none;
+  stroke: rgba(238, 245, 239, 0.22);
+  stroke-width: 0.45;
+}
+.viergewinnt-marks {
+  pointer-events: none;
+}
+.viergewinnt-mark {
+  justify-self: center;
+  align-self: center;
+  width: 80%;
+  height: 80%;
+  border-radius: 50%;
+}
+.viergewinnt-mark.is-target {
+  box-shadow: 0 0 0 3px var(--gelb), 0 0 18px 2px rgba(255, 210, 63, 0.55);
+  animation: viergewinnt-ring 1s ease-in-out infinite;
+}
+.viergewinnt-mark.is-line {
+  box-shadow: 0 0 0 3px var(--gelb), 0 0 20px 4px rgba(255, 210, 63, 0.6);
+  animation: viergewinnt-ring 0.9s ease-in-out 0.6s 3;
+}
+.viergewinnt-mark.is-missed {
+  animation: viergewinnt-miss 0.6s ease-out;
+}
+.viergewinnt-lines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.viergewinnt-hit {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+.viergewinnt-hits.is-cols {
+  grid-template-rows: 1fr;
+}
+.viergewinnt-hits.is-cols .viergewinnt-hit {
+  grid-row: 1;
+}
+.viergewinnt-wrap.is-play .viergewinnt-hit:active {
+  background: rgba(255, 210, 63, 0.12);
+}
+.viergewinnt-wrap.is-intro .viergewinnt-board {
+  opacity: 0.75;
+}
+
+/* ---------- Animationen ---------- */
+@keyframes viergewinnt-drop {
+  0% {
+    transform: translateY(calc(var(--fall) * -125% - 30%));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  55% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  72% {
+    transform: translateY(-16%);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  86% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  93% {
+    transform: translateY(-5%);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@keyframes viergewinnt-ghost {
+  50% {
+    opacity: 0.2;
+  }
+}
+@keyframes viergewinnt-ring {
+  50% {
+    box-shadow: 0 0 0 3px var(--gelb), 0 0 4px 0 rgba(255, 210, 63, 0.2);
+  }
+}
+@keyframes viergewinnt-miss {
+  0%,
+  100% {
+    transform: none;
+    box-shadow: 0 0 0 3px var(--rot);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(4px);
+    box-shadow: 0 0 0 3px var(--rot), 0 0 18px 2px rgba(255, 77, 61, 0.6);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+@keyframes viergewinnt-slide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes viergewinnt-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+@keyframes viergewinnt-blink {
+  50% {
+    opacity: 0.6;
+  }
+}

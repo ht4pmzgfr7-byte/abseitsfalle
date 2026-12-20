@@ -11,15 +11,63 @@ function Pictogram({ size = 48 }: { size?: number }) {
 
 export const meta: GameModule = {
   id: 'tictactoe',
-  title: "Tic Tac Toe",
-  short: "Nenne Spieler, die zu Zeile und Spalte passen – drei in einer Reihe gewinnt.",
+  title: 'Tic Tac Toe',
+  short: 'Nenne Spieler, die zu Zeile und Spalte passen – drei Felder in einer Reihe gewinnen das Grid.',
   category: 'raster',
   sides: { min: 2, max: 2 },
   teams: 'optional',
-  duration: '10–20 Min.',
-  rules: ["Das Raster hat Vereine und Nationen als Zeilen und Spalten.", "Wer dran ist, wählt ein Feld und nennt einen Spieler, der zu beiden passt.", "Drei Felder in einer Reihe gewinnen."],
+  duration: '20–40 Min.',
+  rules: [
+    'Zeilen und Spalten sind Vereine, Nationen oder andere Kategorien.',
+    'Wer dran ist, wählt ein freies Feld und nennt einen Spieler, der zu beiden passt.',
+    'Richtig: Das Feld gehört dir. Falsch: Der Gegner ist dran. Jeder Spieler zählt nur einmal pro Grid.',
+    'Drei Felder in einer Reihe gewinnen das Grid. Wer die meisten Grids holt, gewinnt.',
+    'Grenzfall? Einspruch – der Schiri (also ihr) entscheidet.'
+  ],
+  settings: [
+    { kind: 'choice', key: 'grids', label: 'Grids', options: [{ value: '1', label: '1' }, { value: '3', label: '3' }, { value: '5', label: '5' }, { value: '7', label: '7' }], default: '7' },
+    {
+      kind: 'choice',
+      key: 'schwierigkeit',
+      label: 'Schwierigkeit',
+      options: [
+        { value: 'leicht', label: 'Leicht', hint: 'Viele bekannte Lösungen pro Feld' },
+        { value: 'mittel', label: 'Mittel' },
+        { value: 'schwer', label: 'Schwer', hint: 'Wenige Lösungen, auch kleinere Vereine' }
+      ],
+      default: 'mittel'
+    },
+    {
+      kind: 'choice',
+      key: 'kategorien',
+      label: 'Kategorien',
+      options: [
+        { value: 'klassisch', label: 'Vereine & Nationen' },
+        { value: 'gemischt', label: 'Gemischt', hint: 'Auch Ligen, Positionen und Jahrgänge' }
+      ],
+      default: 'klassisch'
+    },
+    {
+      kind: 'choice',
+      key: 'zusatzregel',
+      label: 'Zusatzregel',
+      options: [
+        { value: 'aus', label: 'Aus' },
+        { value: 'mal', label: 'Ab und zu', hint: 'Jedes zweite Grid, z. B. „nur Niederländer“' },
+        { value: 'immer', label: 'Immer' }
+      ],
+      default: 'aus'
+    },
+    {
+      kind: 'choice',
+      key: 'timer',
+      label: 'Zeit pro Zug',
+      options: [{ value: '0', label: 'Ohne' }, { value: '30', label: '30 s' }, { value: '60', label: '60 s' }, { value: '90', label: '90 s' }],
+      default: '0'
+    }
+  ],
   usesDatabase: true,
   Pictogram,
   load: () => import('./Game'),
-  status: 'soon'
+  status: 'ready'
 };

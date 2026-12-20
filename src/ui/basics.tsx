@@ -1,5 +1,6 @@
 // Grundbausteine: Knöpfe, Trikot, Flagge, Wappen, Formular-Elemente. Besitzer: Lead.
 import type { ComponentChildren, JSX } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
 import { sfx } from '@/core/audio';
 import { inkOn } from '@/core/roster';
 import { hash } from '@/core/random';
@@ -399,9 +400,17 @@ export function TextField({
   onEnter?: () => void;
   inputRef?: (el: HTMLInputElement | null) => void;
 }) {
+  const own = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    // autoFocus wirkt in nachträglich eingeblendeten Overlays nicht zuverlässig
+    if (autoFocus) setTimeout(() => own.current?.focus(), 60);
+  }, []);
   return (
     <input
-      ref={inputRef}
+      ref={(el) => {
+        own.current = el;
+        inputRef?.(el);
+      }}
       class="ui-field"
       value={value}
       placeholder={placeholder}

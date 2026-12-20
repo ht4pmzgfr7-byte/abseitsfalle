@@ -120,6 +120,16 @@ interface AskPlayerReq {
 }
 const askPlayerReq = signal<AskPlayerReq | null>(null);
 
+/** Schließt offene Eingabe-Overlays (z. B. bei Zeitablauf); offene Promises liefern null bzw. false. */
+export function closeAnswerOverlays(): void {
+  askPlayerReq.value?.resolve(null);
+  askPlayerReq.value = null;
+  askClubReq.value?.resolve(null);
+  askClubReq.value = null;
+  askTextReq.value?.resolve(null);
+  askTextReq.value = null;
+}
+
 /** Öffnet die Vollbild-Spielersuche. null = abgebrochen. */
 export function askPlayer(o: Omit<AskPlayerReq, 'resolve'>): Promise<PlayerPick | null> {
   return new Promise((resolve) => {

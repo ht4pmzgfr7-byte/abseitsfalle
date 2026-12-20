@@ -5,8 +5,8 @@ import { sfx } from '@/core/audio';
 export const CX = 200;
 export const CY = 204;
 export const R = 172;
-/** Breite eines Zonen-Segments in Grad (5 Segmente = 30° von 180°) */
-export const SEG = 6;
+/** Breite eines Zonen-Segments in Grad (5 Segmente = 35° von 180°) */
+export const SEG = 7;
 const R0 = 30;
 
 /** Punkte für den Zeiger v bei Zielmitte t: 4 | 3 | 2 | 0 */
@@ -189,7 +189,7 @@ export function Dial({
           {ZONE.map((z) => {
             const a = target + z.from * SEG;
             const b = target + z.to * SEG;
-            const [tx, ty] = pt((a + b) / 2, R - 24);
+            const [tx, ty] = pt((a + b) / 2, R - 19);
             return (
               <g class={`skala-dial__seg skala-dial__seg--${z.pts}${hit === z.pts && hit > 0 ? ' is-hit' : ''}`}>
                 <path d={sector(a, b, R0, R - 2)} />

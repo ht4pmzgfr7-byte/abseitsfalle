@@ -105,3 +105,9 @@ export const IconClock = (p: P) => (
     <path d="M12 9v4l2.5 2M9.5 3h5" />
   </Svg>
 );
+export const IconUndo = (p: P) => (
+  <Svg {...p}>
+    <path d="M9 14L4 9l5-5" />
+    <path d="M4 9h10.5a5.5 5.5 0 010 11H11" />
+  </Svg>
+);

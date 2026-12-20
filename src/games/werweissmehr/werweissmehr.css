@@ -1,0 +1,500 @@
+/* Wer weiß mehr? – Besitzer: Spiele-Agent "werweissmehr". Alle Klassen mit werweissmehr- */
+
+.werweissmehr-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gelb);
+  text-align: center;
+}
+
+/* ---------- Lämpchen ---------- */
+.werweissmehr-lamps {
+  display: inline-flex;
+  gap: 5px;
+}
+.werweissmehr-lamps i {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--kreide-line-strong);
+}
+.werweissmehr-lamps i.is-on {
+  background: var(--gelb);
+  box-shadow: 0 0 10px 1px rgba(255, 210, 63, 0.7), inset 0 0 0 2px var(--lc);
+  animation: werweissmehr-lamp 0.6s var(--ease-spring) both;
+}
+
+/* ---------- Ziehen ---------- */
+.werweissmehr-draw {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding-top: 4px;
+}
+.werweissmehr-duel {
+  display: flex;
+  justify-content: space-around;
+  width: 100%;
+}
+.werweissmehr-duel__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.werweissmehr-duel__side b {
+  font-family: var(--font-display);
+  font-size: 22px;
+}
+.werweissmehr-jar svg {
+  width: 150px;
+  height: 150px;
+  fill: none;
+  stroke: var(--kreide);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: werweissmehr-wobble 2.4s ease-in-out infinite;
+}
+.werweissmehr-jar text {
+  fill: var(--gelb);
+  stroke: none;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+}
+.werweissmehr-slip {
+  width: 100%;
+  padding: 18px 18px 16px;
+  border-radius: var(--r-card);
+  background: #0d1f4a;
+  box-shadow: inset 0 0 0 2px var(--gelb), 0 0 40px -6px rgba(255, 210, 63, 0.45);
+  text-align: center;
+  animation: werweissmehr-flip 0.7s var(--ease-spring) both;
+  transform-origin: center top;
+}
+.werweissmehr-slip__lead {
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--kreide-3);
+}
+.werweissmehr-slip h2 {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 1;
+  font-weight: 900;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.werweissmehr-slip p {
+  margin: 8px 0 0;
+  color: var(--kreide-2);
+  font-size: 15px;
+}
+.werweissmehr-slip__check {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 3px 12px;
+  border-radius: var(--r-chip);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--kreide-2);
+}
+.werweissmehr-draw__start {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 17px;
+}
+
+/* ---------- Board mit Glühbirnen ---------- */
+.werweissmehr-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+.werweissmehr-board {
+  position: relative;
+  flex: 1;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 20px;
+  background: #0b1a3f;
+  box-shadow: 0 0 0 2px #050c22, var(--schatten-weit);
+}
+.werweissmehr-board__lights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.werweissmehr-board__lights rect {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 14;
+}
+.werweissmehr-board__l1 {
+  stroke: var(--gelb);
+  animation: werweissmehr-chase 1.1s steps(2) infinite;
+  filter: drop-shadow(0 0 3px rgba(255, 210, 63, 0.9));
+}
+.werweissmehr-board__l2 {
+  stroke: rgba(255, 210, 63, 0.25);
+  stroke-dashoffset: 7;
+}
+.werweissmehr-board__band {
+  position: relative;
+  margin: 6px 4px 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #050c22;
+  text-align: center;
+}
+.werweissmehr-board__band h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.werweissmehr-board__band p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  color: var(--kreide-3);
+}
+.werweissmehr-board__body {
+  position: relative;
+  flex: 1;
+  margin: 10px 4px 4px;
+  overflow-y: auto;
+}
+.werweissmehr-board__lamps {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.werweissmehr-board__empty {
+  margin: 28px 0 0;
+  text-align: center;
+  color: var(--kreide-3);
+}
+.werweissmehr-tiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+.werweissmehr-tile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #fff;
+  color: #0b1a3f;
+  box-shadow: inset 4px 0 0 var(--tc);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1.1;
+  animation: werweissmehr-tile 0.45s var(--ease-spring) both;
+}
+.werweissmehr-tile span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.werweissmehr-tile:last-child {
+  animation-name: werweissmehr-tile-new;
+}
+
+/* ---------- Am Zug ---------- */
+.werweissmehr-active {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--r-card);
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  animation: werweissmehr-slide 0.35s var(--ease-out) both;
+}
+.werweissmehr-active__txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.werweissmehr-active__txt b {
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.werweissmehr-active__txt span {
+  color: var(--kreide-2);
+  font-size: 14.5px;
+}
+.werweissmehr-out {
+  margin: 0;
+  text-align: center;
+  color: var(--rot);
+  font-weight: 700;
+}
+.werweissmehr-verdict {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px;
+  border-radius: var(--r-card);
+  background: rgba(255, 77, 61, 0.12);
+  box-shadow: inset 0 0 0 2px var(--rot);
+  animation: werweissmehr-slide 0.3s var(--ease-out) both;
+}
+.werweissmehr-verdict__card {
+  flex: none;
+  width: 34px;
+  height: 46px;
+  border-radius: 5px;
+  background: var(--rot);
+  transform: rotate(-8deg);
+  box-shadow: 0 6px 14px -4px #000;
+}
+.werweissmehr-verdict b {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+}
+.werweissmehr-verdict p {
+  margin: 4px 0 6px;
+  color: var(--rot);
+  font-weight: 800;
+}
+.werweissmehr-verdict small {
+  color: var(--kreide-2);
+  font-size: 13px;
+}
+
+/* ---------- Eingabe ---------- */
+.werweissmehr-input {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.werweissmehr-input__cat {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #050c22;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 20px;
+  text-transform: uppercase;
+  text-align: center;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 210, 63, 0.5);
+}
+.werweissmehr-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.werweissmehr-search__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.werweissmehr-search__hit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  color: var(--kreide);
+  text-align: left;
+  font: inherit;
+}
+.werweissmehr-search__hit span {
+  display: flex;
+  flex-direction: column;
+}
+.werweissmehr-search__hit small {
+  color: var(--kreide-3);
+}
+.werweissmehr-search__hit.is-used {
+  opacity: 0.45;
+}
+.werweissmehr-search__free {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px dashed var(--kreide-line-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--kreide-2);
+  font: inherit;
+  font-weight: 700;
+}
+
+/* ---------- Kategorie gewonnen ---------- */
+.werweissmehr-won {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.werweissmehr-won__hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 2px var(--gelb), 0 0 50px -10px rgba(255, 210, 63, 0.5);
+  animation: werweissmehr-flip 0.6s var(--ease-spring) both;
+}
+.werweissmehr-won__hero h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 0.95;
+  font-weight: 900;
+}
+.werweissmehr-won__hero p {
+  margin: 2px 0 8px;
+  color: var(--kreide-2);
+}
+.werweissmehr-won__why {
+  margin: 0;
+  text-align: center;
+  color: var(--rot);
+  font-weight: 700;
+}
+.werweissmehr-won__count {
+  margin: 0;
+  text-align: center;
+  color: var(--kreide-3);
+  font-size: 14px;
+}
+.werweissmehr-won__h {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--kreide-2);
+}
+.werweissmehr-rest {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.werweissmehr-rest li {
+  padding: 6px 11px;
+  border-radius: var(--r-chip);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  font-size: 14px;
+  font-weight: 700;
+  animation: werweissmehr-tile 0.4s var(--ease-out) both;
+}
+
+/* ---------- Animationen ---------- */
+@keyframes werweissmehr-chase {
+  50% {
+    stroke-dashoffset: 7;
+  }
+}
+@keyframes werweissmehr-lamp {
+  0% {
+    transform: scale(0.3);
+  }
+  60% {
+    transform: scale(1.5);
+  }
+}
+@keyframes werweissmehr-flip {
+  0% {
+    transform: perspective(600px) rotateX(-80deg);
+    opacity: 0;
+  }
+}
+@keyframes werweissmehr-wobble {
+  50% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes werweissmehr-tile {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+}
+@keyframes werweissmehr-tile-new {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+  }
+}
+@keyframes werweissmehr-slide {
+  0% {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .werweissmehr-board__l1,
+  .werweissmehr-jar svg,
+  .werweissmehr-slip,
+  .werweissmehr-tile,
+  .werweissmehr-active,
+  .werweissmehr-verdict,
+  .werweissmehr-won__hero,
+  .werweissmehr-rest li,
+  .werweissmehr-lamps i.is-on {
+    animation: none !important;
+  }
+}
+@media (max-height: 700px) {
+  .werweissmehr-active__txt b {
+    font-size: 28px;
+  }
+  .werweissmehr-board__band h2 {
+    font-size: 22px;
+  }
+  .werweissmehr-slip h2 {
+    font-size: 30px;
+  }
+}

@@ -1,0 +1,681 @@
+/* Stadt Land Fußball – Besitzer: Spiele-Agent "stadtlandfussball". Alle Klassen mit stadtlandfussball- */
+
+.stadtlandfussball-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gelb);
+}
+
+/* ---------- Buchstaben-Kachel ---------- */
+.stadtlandfussball-tile {
+  display: inline-grid;
+  place-items: center;
+  width: 92px;
+  aspect-ratio: 1;
+  border-radius: 18px;
+  background: var(--kreide);
+  color: var(--rasen-950);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 70px;
+  line-height: 1;
+  box-shadow: 0 6px 0 var(--kreide-3), var(--schatten-weit);
+  transform: rotate(-3deg);
+}
+.stadtlandfussball-tile--sm {
+  width: 50px;
+  font-size: 38px;
+  border-radius: 12px;
+  box-shadow: 0 4px 0 var(--kreide-3);
+  flex: none;
+}
+.stadtlandfussball-tile--huge {
+  width: min(58vw, 230px);
+  font-size: min(44vw, 176px);
+  border-radius: 30px;
+  box-shadow: 0 10px 0 var(--kreide-3), var(--schatten-weit);
+}
+.stadtlandfussball-tile.is-fixed {
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  box-shadow: 0 10px 0 var(--gelb-tief), 0 0 60px rgba(255, 210, 63, 0.35);
+  animation: stadtlandfussball-stamp 0.5s var(--ease-spring) both;
+}
+
+/* ---------- Setup ---------- */
+.stadtlandfussball-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.stadtlandfussball-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 4px;
+}
+.stadtlandfussball-logo__b {
+  padding: 1px 16px 2px;
+  border: 3px solid #0a0f0d;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+  line-height: 1.05;
+  text-transform: uppercase;
+  color: #0a0f0d;
+  transform: rotate(-4deg);
+}
+.stadtlandfussball-logo__b--1 {
+  background: var(--rot);
+  margin-left: -40px;
+}
+.stadtlandfussball-logo__b--2 {
+  background: var(--gelb);
+  margin: -3px 0 0 10px;
+}
+.stadtlandfussball-logo__b--3 {
+  background: #3fd0c9;
+  margin: -3px 0 0 -6px;
+}
+.stadtlandfussball-setup__lead {
+  margin: 4px 0 0;
+  text-align: center;
+  color: var(--kreide-2);
+  font-size: 15.5px;
+}
+.stadtlandfussball-jar svg {
+  width: 84px;
+  height: 84px;
+  fill: none;
+  stroke: var(--kreide);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stadtlandfussball-jar svg.is-shake {
+  animation: stadtlandfussball-shake 0.45s ease-in-out;
+}
+.stadtlandfussball-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: 100%;
+  display: grid;
+  gap: 7px;
+}
+.stadtlandfussball-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 4px 6px 10px;
+  border-radius: 12px;
+  background: #f3efe2;
+  color: #1d2420;
+  box-shadow: 0 3px 0 #c9c2ab;
+  animation: stadtlandfussball-draw 0.5s var(--ease-spring) both;
+}
+.stadtlandfussball-card .ui-iconbtn {
+  color: #47534d;
+}
+.stadtlandfussball-card--empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  border: none;
+  animation: none;
+  color: var(--kreide-3);
+}
+.stadtlandfussball-card__no {
+  flex: none;
+  width: 26px;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 22px;
+  text-align: center;
+  opacity: 0.6;
+}
+.stadtlandfussball-card__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.stadtlandfussball-card__body b {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.05;
+}
+.stadtlandfussball-card__body small {
+  font-size: 12.5px;
+  color: #59645e;
+}
+
+/* ---------- Buchstabe ---------- */
+.stadtlandfussball-letter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+.stadtlandfussball-letter__who {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+}
+.stadtlandfussball-letter__who b {
+  font-family: var(--font-display);
+  font-size: 26px;
+}
+.stadtlandfussball-letter__note {
+  margin: 6px 0 0;
+  color: var(--kreide-2);
+  max-width: 300px;
+}
+.stadtlandfussball-reel .ui-reel {
+  min-width: 200px;
+}
+.stadtlandfussball-stopbtn {
+  font-size: 30px !important;
+  letter-spacing: 0.06em;
+  background: var(--rot) !important;
+  color: #fff !important;
+  box-shadow: 0 5px 0 var(--rot-tief) !important;
+}
+
+/* ---------- Schreiben ---------- */
+.stadtlandfussball-wtop {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stadtlandfussball-wtop__mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.stadtlandfussball-wtop__who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.stadtlandfussball-sheet {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 40vh;
+}
+.stadtlandfussball-row {
+  position: relative;
+  padding: 8px 10px 9px;
+  border-radius: 12px;
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  transition: box-shadow 0.2s;
+}
+.stadtlandfussball-row.is-focus {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+}
+.stadtlandfussball-row__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--kreide-2);
+}
+.stadtlandfussball-row__no {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--kreide-line);
+  font-size: 11.5px;
+  color: var(--kreide);
+}
+.stadtlandfussball-row__field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gelb);
+}
+.stadtlandfussball-input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  padding: 0 2px;
+  border: none;
+  border-bottom: 2px solid var(--kreide-line-strong);
+  background: transparent;
+  color: var(--kreide);
+  font: 700 21px/1 var(--font-ui);
+  outline: none;
+  border-radius: 0;
+}
+.stadtlandfussball-input:focus {
+  border-bottom-color: var(--gelb);
+}
+.stadtlandfussball-input.is-linked {
+  color: var(--gelb);
+}
+.stadtlandfussball-input::placeholder {
+  color: var(--kreide-3);
+  font-weight: 500;
+}
+.stadtlandfussball-hints {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.stadtlandfussball-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: var(--r-chip);
+  background: var(--kreide);
+  color: var(--rasen-950);
+  font: 700 14.5px var(--font-ui);
+}
+.stadtlandfussball-sheet.is-over .stadtlandfussball-row {
+  opacity: 0.55;
+}
+.stadtlandfussball-over {
+  position: sticky;
+  bottom: 12px;
+  justify-self: center;
+  padding: 10px 22px;
+  border-radius: var(--r-chip);
+  background: var(--rot);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  animation: stadtlandfussball-stamp 0.45s var(--ease-spring) both;
+}
+
+/* ---------- Mitte ---------- */
+.stadtlandfussball-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding-top: 30px;
+}
+.stadtlandfussball-center h2 {
+  margin: 18px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+}
+.stadtlandfussball-center p {
+  margin: 0;
+  color: var(--kreide-2);
+  max-width: 320px;
+}
+
+/* ---------- Auswertung ---------- */
+.stadtlandfussball-eval {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stadtlandfussball-pad {
+  position: relative;
+  padding: 22px 16px 14px;
+  border-radius: 14px;
+  background: #f3efe2;
+  color: #1d2420;
+  box-shadow: 0 4px 0 #c9c2ab, var(--schatten-weit);
+  animation: stadtlandfussball-draw 0.45s var(--ease-spring) both;
+}
+.stadtlandfussball-pad__rings {
+  position: absolute;
+  top: -7px;
+  left: 18px;
+  right: 18px;
+  display: flex;
+  justify-content: space-between;
+}
+.stadtlandfussball-pad__rings i {
+  width: 8px;
+  height: 18px;
+  border-radius: 5px;
+  border: 2.5px solid #9aa39e;
+  background: var(--rasen-900);
+}
+.stadtlandfussball-pad__meta {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #6b756f;
+}
+.stadtlandfussball-pad__meta b {
+  color: #c0271a;
+}
+.stadtlandfussball-pad__title {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1;
+}
+.stadtlandfussball-pad__note {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: #4f5a54;
+}
+.stadtlandfussball-answers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 9px;
+}
+.stadtlandfussball-ans {
+  display: grid;
+  grid-template-columns: 58px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  animation: stadtlandfussball-pop 0.42s var(--ease-spring) both;
+}
+.stadtlandfussball-ans__who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.stadtlandfussball-ans__who span {
+  font-size: 12px;
+  font-weight: 800;
+  max-width: 58px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.stadtlandfussball-bubble {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 16px;
+  background: #fff;
+  color: #141a17;
+  text-align: left;
+  font: inherit;
+  transition: transform 0.15s;
+}
+.stadtlandfussball-bubble::before {
+  content: '';
+  position: absolute;
+  left: -7px;
+  top: 18px;
+  border: 8px solid transparent;
+  border-right-color: #fff;
+  border-left: 0;
+}
+.stadtlandfussball-bubble:active {
+  transform: scale(0.98);
+}
+.stadtlandfussball-bubble__text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.05;
+  word-break: break-word;
+}
+.stadtlandfussball-bubble small {
+  font-size: 12px;
+  color: #5b6560;
+  font-weight: 600;
+}
+.stadtlandfussball-bubble__db {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.stadtlandfussball-bubble.is-empty {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--kreide-3);
+}
+.stadtlandfussball-bubble.is-empty::before {
+  border-right-color: rgba(255, 255, 255, 0.12);
+}
+.stadtlandfussball-ans.is-bad .stadtlandfussball-bubble:not(.is-empty) .stadtlandfussball-bubble__text {
+  text-decoration: line-through;
+  text-decoration-color: var(--rot);
+  text-decoration-thickness: 3px;
+}
+.stadtlandfussball-ans.is-ask .stadtlandfussball-bubble {
+  box-shadow: 0 0 0 3px var(--gelb);
+}
+.stadtlandfussball-ans__side {
+  min-width: 52px;
+  display: flex;
+  justify-content: flex-end;
+}
+.stadtlandfussball-yn {
+  display: flex;
+  gap: 5px;
+}
+.stadtlandfussball-yn__b,
+.stadtlandfussball-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: none;
+  border-radius: 12px;
+  color: #fff;
+}
+.stadtlandfussball-yn__b--no {
+  background: var(--rot);
+}
+.stadtlandfussball-yn__b--ok {
+  background: var(--gruen-ok);
+  color: #06281a;
+}
+.stadtlandfussball-mark {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+  animation: stadtlandfussball-stamp 0.35s var(--ease-spring) both;
+}
+.stadtlandfussball-mark.is-ok {
+  color: var(--gelb);
+}
+.stadtlandfussball-mark.is-bad {
+  color: var(--rot);
+}
+.stadtlandfussball-pts {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 30px;
+  color: var(--kreide-3);
+  animation: stadtlandfussball-stamp 0.5s var(--ease-spring) both;
+}
+.stadtlandfussball-pts--20 {
+  color: var(--gelb);
+  text-shadow: 0 0 18px rgba(255, 210, 63, 0.5);
+}
+.stadtlandfussball-pts--10 {
+  color: var(--kreide);
+}
+.stadtlandfussball-pts--5 {
+  color: var(--kreide-2);
+}
+.stadtlandfussball-eval__hint {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--kreide-3);
+}
+.stadtlandfussball-eval__rp {
+  margin: 0 6px;
+  color: var(--kreide);
+  font-weight: 700;
+}
+
+/* ---------- Tabelle ---------- */
+.stadtlandfussball-table__title {
+  margin: 2px 0 12px;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+}
+.stadtlandfussball-ranks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.stadtlandfussball-rank {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  animation: stadtlandfussball-pop 0.4s var(--ease-out) both;
+}
+.stadtlandfussball-rank:first-child {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+}
+.stadtlandfussball-rank__pos {
+  width: 18px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--kreide-3);
+}
+.stadtlandfussball-rank__mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.stadtlandfussball-rank__mid b {
+  font-size: 17px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stadtlandfussball-rank__bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kreide-line);
+  overflow: hidden;
+}
+.stadtlandfussball-rank__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  transform-origin: left;
+  animation: stadtlandfussball-bar 0.8s var(--ease-out) both;
+}
+.stadtlandfussball-rank__plus {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--gelb);
+}
+.stadtlandfussball-rank__num {
+  min-width: 44px;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 900;
+}
+.stadtlandfussball-table__hint {
+  margin: 14px 0 0;
+  text-align: center;
+  color: var(--gelb);
+  font-weight: 700;
+}
+
+/* ---------- Animationen ---------- */
+@keyframes stadtlandfussball-stamp {
+  0% {
+    transform: scale(1.8) rotate(-6deg);
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes stadtlandfussball-draw {
+  0% {
+    transform: translateY(-60px) rotate(-8deg) scale(0.7);
+    opacity: 0;
+  }
+}
+@keyframes stadtlandfussball-pop {
+  0% {
+    transform: translateX(-18px) scale(0.92);
+    opacity: 0;
+  }
+}
+@keyframes stadtlandfussball-shake {
+  25% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+  75% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes stadtlandfussball-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stadtlandfussball-tile,
+  .stadtlandfussball-card,
+  .stadtlandfussball-pad,
+  .stadtlandfussball-ans,
+  .stadtlandfussball-mark,
+  .stadtlandfussball-pts,
+  .stadtlandfussball-rank,
+  .stadtlandfussball-rank__bar span,
+  .stadtlandfussball-over,
+  .stadtlandfussball-jar svg {
+    animation: none !important;
+  }
+}
+@media (max-height: 700px) {
+  .stadtlandfussball-logo__b {
+    font-size: 24px;
+  }
+  .stadtlandfussball-jar svg {
+    width: 60px;
+    height: 60px;
+  }
+}

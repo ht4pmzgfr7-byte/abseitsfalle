@@ -1,0 +1,507 @@
+/* Fußball-ABC – Besitzer: Spiele-Agent "abc". Alle Klassen mit abc- */
+
+.abc-kicker {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gelb);
+}
+
+/* ---------- Bereit / Stechen ---------- */
+.abc-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding-top: 6px;
+  animation: abc-rise 0.45s var(--ease-out) both;
+}
+.abc-ready__name {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-mega);
+  line-height: 0.95;
+  font-weight: 900;
+}
+.abc-ready__role {
+  margin: 0;
+  color: var(--kreide-2);
+  font-size: 18px;
+}
+.abc-ready__card {
+  margin-top: 14px;
+  width: 100%;
+  padding: 16px 16px 14px;
+  border-radius: var(--r-card);
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.abc-ready__card p {
+  margin: 0;
+}
+.abc-ready__card ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.abc-ready__card li::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 9px 2px 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--kreide-2);
+}
+.abc-ready__time {
+  margin-top: 12px !important;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--kreide-line);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.abc-ok {
+  color: var(--gelb);
+}
+.abc-no {
+  color: var(--rot);
+}
+
+/* ---------- Spielfläche ---------- */
+.abc-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 100%;
+}
+.abc-who {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+}
+.abc-who__name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.abc-who__role {
+  color: var(--kreide-2);
+  font-size: 15px;
+}
+.abc-who__meta {
+  margin-left: auto;
+  flex: none;
+  font-size: var(--fs-micro);
+  color: var(--kreide-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+/* ---------- Ring ---------- */
+.abc-ring {
+  position: relative;
+  flex: none;
+  width: clamp(186px, calc(100dvh - 500px), 318px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+.abc-ring--mini {
+  width: 132px;
+}
+.abc-pause .abc-ring {
+  width: clamp(190px, calc(100dvh - 470px), 300px);
+}
+.abc-ring__clock {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.abc-ring__track {
+  fill: none;
+  stroke: var(--kreide-line);
+  stroke-width: 1.6;
+  stroke-dasharray: 0.6 2.2;
+  stroke-linecap: round;
+}
+.abc-ring__arc {
+  fill: none;
+  stroke: var(--kreide);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  transition: stroke 0.4s;
+}
+.abc-ring__arc.is-urgent {
+  stroke: var(--rot);
+}
+.abc-ring__center {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  line-height: 1;
+}
+.abc-ring__mode {
+  font-size: max(11px, 4.4cqw);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--kreide-2);
+}
+.abc-ring__letter {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 31cqw;
+  line-height: 0.92;
+  color: var(--gelb);
+  text-shadow: 0 0 28px rgba(255, 210, 63, 0.35);
+  animation: abc-letter 0.42s var(--ease-spring) both;
+}
+.abc-ring__time {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: max(16px, 8.6cqw);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.abc-ring__time--big {
+  font-size: 19cqw;
+}
+.abc-ring__time.is-urgent {
+  color: var(--rot);
+  animation: abc-blink 1s steps(2) infinite;
+}
+
+.abc-ball {
+  position: absolute;
+  width: calc(var(--bs) * 1cqw);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: calc(var(--bs) * 0.5cqw);
+  line-height: 1;
+  color: var(--kreide);
+  border: 1.8px solid var(--kreide-line-strong);
+  background: rgba(5, 18, 15, 0.55);
+  transition: opacity 0.3s, border-color 0.3s;
+}
+.abc-ball--right {
+  background: var(--gelb);
+  border-color: var(--gelb);
+  color: var(--gelb-ink);
+  animation: abc-pop 0.5s var(--ease-spring) both;
+}
+.abc-ball--wrong {
+  background: var(--rot);
+  border-color: var(--rot);
+  color: #fff;
+  animation: abc-pop 0.5s var(--ease-spring) both;
+}
+.abc-ball.is-skipped {
+  border-style: dashed;
+  opacity: 0.55;
+}
+.abc-ball.is-cur {
+  border-color: var(--gelb);
+  color: var(--gelb);
+  box-shadow: 0 0 0 3px rgba(255, 210, 63, 0.25);
+  animation: abc-cur 1.2s ease-in-out infinite;
+  z-index: 1;
+}
+.abc-ball--static {
+  position: static;
+  transform: none;
+  width: 36px;
+  font-size: 18px;
+  flex: none;
+  animation: none;
+}
+
+/* ---------- Frage ---------- */
+.abc-last {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--r-btn);
+  background: var(--rot);
+  color: #fff;
+  font-weight: 800;
+  text-align: center;
+  animation: abc-rise 0.3s var(--ease-out) both;
+}
+.abc-q {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 15px 13px;
+  border-radius: var(--r-card);
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  animation: abc-slide 0.32s var(--ease-out) both;
+}
+.abc-q__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.abc-chip {
+  padding: 3px 10px;
+  border-radius: var(--r-chip);
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  color: var(--kreide-2);
+}
+.abc-chip--mode {
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  box-shadow: none;
+}
+.abc-chip--dim {
+  color: var(--kreide-3);
+}
+.abc-q__text {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  text-wrap: pretty;
+}
+.abc-q__sol {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding-top: 10px;
+  border-top: 1.5px dashed var(--kreide-line);
+}
+.abc-q__sollabel {
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--kreide-3);
+}
+.abc-q__sol b {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--gelb);
+}
+.abc-q__sol small {
+  width: 100%;
+  color: var(--kreide-3);
+  font-size: var(--fs-small);
+}
+
+/* ---------- Umlauf-Pause ---------- */
+.abc-pause {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  animation: abc-rise 0.4s var(--ease-out) both;
+}
+.abc-pause__title {
+  margin: 0 0 4px;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 900;
+}
+.abc-pause__open {
+  margin: 6px 0 0;
+  color: var(--kreide-2);
+  font-weight: 700;
+}
+.abc-pause__chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+/* ---------- Auflösung ---------- */
+.abc-review {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.abc-review__head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  animation: abc-rise 0.4s var(--ease-out) both;
+}
+.abc-review__num {
+  font-family: var(--font-display);
+  font-size: 30cqw;
+  font-weight: 900;
+  color: var(--gelb);
+  line-height: 0.9;
+}
+.abc-review__of {
+  font-size: 10cqw;
+  color: var(--kreide-2);
+  font-weight: 700;
+}
+.abc-review__name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 900;
+  line-height: 1;
+}
+.abc-review__sub {
+  margin: 4px 0 0;
+  color: var(--kreide-2);
+}
+.abc-review__h {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--kreide-2);
+}
+.abc-review__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+.abc-review__item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--tafel);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  animation: abc-rise 0.35s var(--ease-out) both;
+}
+.abc-review__q {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--kreide-2);
+  line-height: 1.35;
+}
+.abc-review__a {
+  margin: 2px 0 0;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+/* ---------- Animationen ---------- */
+@keyframes abc-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(1.35);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+@keyframes abc-cur {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1.12);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.26);
+  }
+}
+@keyframes abc-letter {
+  from {
+    transform: scale(0.3) rotate(-8deg);
+    opacity: 0;
+  }
+}
+@keyframes abc-slide {
+  from {
+    transform: translateX(26px);
+    opacity: 0;
+  }
+}
+@keyframes abc-rise {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+}
+@keyframes abc-blink {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .abc-ball,
+  .abc-ring__letter,
+  .abc-q,
+  .abc-ready,
+  .abc-pause,
+  .abc-review__item,
+  .abc-review__head,
+  .abc-ring__time.is-urgent {
+    animation: none !important;
+  }
+  .abc-ball.is-cur {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+@media (max-height: 700px) {
+  .abc-q__text {
+    font-size: 18px;
+  }
+  .abc-q {
+    padding: 11px 13px;
+    gap: 7px;
+  }
+  .abc-who__name {
+    font-size: 22px;
+  }
+}
+
+.abc-fbtn {
+  min-width: 0;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+}
+.abc-fbtn .ui-btn__icon {
+  margin-right: -2px;
+}
