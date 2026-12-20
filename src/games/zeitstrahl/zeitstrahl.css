@@ -1,0 +1,582 @@
+/* Zeitstrahl – vertikale Kreide-Zeitleiste mit Karten. Besitzer: Spiele-Agent "zeitstrahl". Alle Klassen: zeitstrahl- */
+
+.zeitstrahl-kicker {
+  font-size: var(--fs-small);
+  color: var(--gelb);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+}
+.zeitstrahl-muted {
+  font-size: var(--fs-small);
+  color: var(--kreide-3);
+  line-height: 1.35;
+}
+
+/* Start */
+.zeitstrahl-startscreen {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+}
+.zeitstrahl-startscreen h2 {
+  font-size: 36px;
+}
+.zeitstrahl-starts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.zeitstrahl-startrow {
+  display: grid;
+  grid-template-columns: 30px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(5, 18, 15, 0.78);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  animation: zeitstrahl-up 0.45s var(--ease-out) both;
+}
+.zeitstrahl-startrow > svg {
+  grid-row: 1 / 3;
+}
+.zeitstrahl-startrow__txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.zeitstrahl-startrow__txt b {
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+.zeitstrahl-startrow__txt span {
+  font-size: 14px;
+  color: var(--kreide-2);
+}
+.zeitstrahl-startrow__y {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--gelb);
+}
+.zeitstrahl-startrow .zeitstrahl-tokens {
+  grid-column: 2 / 4;
+  margin-top: 6px;
+}
+
+/* Tokens */
+.zeitstrahl-tokens {
+  display: inline-flex;
+  gap: 5px;
+}
+.zeitstrahl-tokens i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--kreide-line-strong);
+  transition: background 0.3s, box-shadow 0.3s;
+}
+.zeitstrahl-tokens i.is-on {
+  background: var(--gelb);
+  box-shadow: inset 0 0 0 3px var(--gelb-tief), 0 0 8px -2px rgba(255, 210, 63, 0.7);
+  animation: zeitstrahl-coin 0.5s var(--ease-spring);
+}
+.zeitstrahl-tokens.is-small i {
+  width: 13px;
+  height: 13px;
+}
+@keyframes zeitstrahl-coin {
+  from {
+    transform: rotateY(180deg) scale(0.6);
+  }
+}
+
+/* HUD */
+.zeitstrahl-tops {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.zeitstrahl-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.zeitstrahl-hud__who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.zeitstrahl-hud__who div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.05;
+  min-width: 0;
+}
+.zeitstrahl-hud__who span {
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--kreide-3);
+}
+.zeitstrahl-hud__who b {
+  font-family: var(--font-display);
+  font-size: 21px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Bühne */
+.zeitstrahl-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Gezogene Karte mit Flip */
+.zeitstrahl-draw {
+  perspective: 900px;
+  animation: zeitstrahl-deal 0.5s var(--ease-out) both;
+}
+@keyframes zeitstrahl-deal {
+  from {
+    opacity: 0;
+    transform: translateY(-30px) rotate(-4deg) scale(0.92);
+  }
+}
+.zeitstrahl-draw__inner {
+  position: relative;
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 0.7s var(--ease-out);
+}
+.zeitstrahl-draw.is-flipped .zeitstrahl-draw__inner {
+  transform: rotateY(180deg);
+}
+.zeitstrahl-draw__face {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 120px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  text-align: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.zeitstrahl-draw__front {
+  background: #f4f1e6;
+  color: #12251f;
+  box-shadow: 0 14px 30px -16px #000, inset 0 0 0 2px rgba(0, 0, 0, 0.08);
+}
+.zeitstrahl-draw__front p {
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.zeitstrahl-draw__q {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+}
+.zeitstrahl-draw__back {
+  transform: rotateY(180deg);
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  box-shadow: 0 14px 30px -14px rgba(255, 210, 63, 0.6);
+}
+.zeitstrahl-draw__year {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 900;
+  line-height: 0.9;
+}
+.zeitstrahl-draw__back p {
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.zeitstrahl-draw.is-discarded {
+  animation: zeitstrahl-discard 0.8s var(--ease-out) 0.5s both;
+}
+@keyframes zeitstrahl-discard {
+  to {
+    transform: translateY(40px) rotate(8deg) scale(0.85);
+    opacity: 0.35;
+  }
+}
+
+/* Jahres-Wähler */
+.zeitstrahl-year {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: rgba(5, 18, 15, 0.78);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 210, 63, 0.45);
+  animation: zeitstrahl-up 0.3s var(--ease-out) both;
+}
+.zeitstrahl-year__lbl {
+  font-size: var(--fs-micro);
+  color: var(--gelb);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.zeitstrahl-year__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.zeitstrahl-year__row button {
+  min-width: 48px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(238, 245, 239, 0.08);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  color: var(--kreide);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+}
+.zeitstrahl-year__row button:active {
+  transform: scale(0.94);
+}
+.zeitstrahl-year__row output {
+  min-width: 88px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--gelb);
+  font-variant-numeric: tabular-nums;
+}
+
+.zeitstrahl-hint {
+  font-size: var(--fs-small);
+  color: var(--kreide-2);
+  line-height: 1.35;
+  text-align: center;
+}
+.zeitstrahl-hint b {
+  color: var(--gelb);
+}
+.zeitstrahl-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+  animation: zeitstrahl-pop 0.45s var(--ease-spring) both;
+}
+.zeitstrahl-banner.is-ok {
+  background: var(--gruen-ok);
+  color: #04200f;
+}
+.zeitstrahl-banner.is-steal {
+  background: var(--gelb);
+  color: var(--gelb-ink);
+}
+.zeitstrahl-banner.is-bad {
+  background: var(--rot);
+  color: #fff;
+}
+
+/* Zeitleiste */
+.zeitstrahl-linehead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: var(--fs-small);
+  color: var(--kreide-2);
+}
+.zeitstrahl-linehead b {
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--kreide);
+}
+.zeitstrahl-line {
+  --zeitstrahl-x: 30px;
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 2px 0 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zeitstrahl-line::before {
+  content: '';
+  position: absolute;
+  left: var(--zeitstrahl-x);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--kreide-line-strong);
+}
+.zeitstrahl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 60px 1fr;
+  align-items: center;
+  gap: 10px;
+  min-height: 50px;
+  padding: 6px 12px 6px 0;
+  border-radius: 12px;
+  background: rgba(5, 18, 15, 0.78);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+}
+.zeitstrahl-item__y {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  padding: 2px 4px;
+  border-radius: 8px;
+  background: var(--rasen-900);
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 900;
+}
+.zeitstrahl-item__t {
+  font-size: 14.5px;
+  line-height: 1.28;
+  color: var(--kreide-2);
+}
+.zeitstrahl-item.is-new {
+  box-shadow: inset 0 0 0 2px var(--gruen-ok), 0 0 18px -4px rgba(57, 217, 138, 0.8);
+  animation: zeitstrahl-slide 0.75s var(--ease-spring) both;
+}
+.zeitstrahl-item.is-new .zeitstrahl-item__y {
+  color: var(--gruen-ok);
+}
+@keyframes zeitstrahl-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.92) rotate(-2deg);
+    max-height: 0;
+  }
+  60% {
+    opacity: 1;
+    max-height: 200px;
+  }
+  100% {
+    max-height: 200px;
+  }
+}
+.zeitstrahl-line.is-compact .zeitstrahl-item {
+  min-height: 40px;
+}
+.zeitstrahl-line.is-compact .zeitstrahl-item__y {
+  font-size: 18px;
+}
+.zeitstrahl-line.is-compact .zeitstrahl-item__t {
+  font-size: 13px;
+}
+
+/* Lücken */
+.zeitstrahl-gap {
+  position: relative;
+}
+.zeitstrahl-gap button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kreide-3);
+}
+.zeitstrahl-gap__plus {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: calc(var(--zeitstrahl-x) - 14px);
+  border-radius: 50%;
+  border: 2px dashed var(--kreide-line-strong);
+  background: var(--rasen-900);
+  font-weight: 800;
+  font-size: 18px;
+  transition: transform 0.2s var(--ease-spring), border-color 0.2s;
+}
+.zeitstrahl-gap button:active .zeitstrahl-gap__plus {
+  transform: scale(1.15);
+  border-color: var(--gelb);
+}
+.zeitstrahl-ghost {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 12px;
+  border: 2px dashed var(--gelb);
+  background: rgba(255, 210, 63, 0.12);
+  color: var(--kreide);
+  font-size: 14.5px;
+  font-weight: 650;
+  text-align: left;
+  line-height: 1.25;
+  animation: zeitstrahl-ghost 0.4s var(--ease-spring) both;
+}
+.zeitstrahl-ghost b {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  font-family: var(--font-display);
+  font-size: 18px;
+}
+@keyframes zeitstrahl-ghost {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+.zeitstrahl-gap.is-mark .zeitstrahl-gap__mark {
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+  margin-left: calc(var(--zeitstrahl-x) - 14px);
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 210, 63, 0.16);
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  color: var(--gelb);
+  font-size: 13px;
+  font-weight: 700;
+  width: fit-content;
+  position: relative;
+  z-index: 1;
+}
+
+/* Rundenende */
+.zeitstrahl-roundend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  padding-top: 6px;
+}
+.zeitstrahl-roundend > svg {
+  animation: zeitstrahl-pop 0.6s var(--ease-spring) both;
+}
+.zeitstrahl-roundend h2 {
+  font-size: 44px;
+}
+.zeitstrahl-roundend .zeitstrahl-line {
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+}
+.zeitstrahl-table {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.zeitstrahl-table li {
+  display: grid;
+  grid-template-columns: 22px 26px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(5, 18, 15, 0.7);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  text-align: left;
+  animation: zeitstrahl-up 0.35s var(--ease-out) both;
+}
+.zeitstrahl-table li.is-win {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+}
+.zeitstrahl-table__pos {
+  font-family: var(--font-display);
+  color: var(--kreide-3);
+  font-weight: 800;
+}
+.zeitstrahl-table__name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zeitstrahl-table__cards {
+  font-size: 13px;
+  color: var(--kreide-3);
+}
+.zeitstrahl-table b {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--gelb);
+  min-width: 28px;
+  text-align: right;
+}
+
+@keyframes zeitstrahl-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes zeitstrahl-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@media (max-height: 700px) {
+  .zeitstrahl-draw__face {
+    min-height: 100px;
+    padding: 10px 14px;
+  }
+  .zeitstrahl-draw__front p {
+    font-size: 16.5px;
+  }
+  .zeitstrahl-draw__year {
+    font-size: 52px;
+  }
+  .zeitstrahl-year__row output {
+    font-size: 34px;
+  }
+}

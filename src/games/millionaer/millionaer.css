@@ -1,0 +1,729 @@
+/* Fußball-Millionär – Studio-Look in Kreide. Besitzer: Spiele-Agent "millionaer". Alle Klassen: millionaer- */
+
+.millionaer-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.millionaer-top__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* Kandidat */
+.millionaer-cand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.millionaer-cand__txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.05;
+}
+.millionaer-cand__role {
+  font-size: var(--fs-micro);
+  color: var(--kreide-3);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.millionaer-cand__txt b {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Joker */
+.millionaer-jokers {
+  display: flex;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.millionaer-joker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  color: var(--kreide);
+  background: rgba(5, 18, 15, 0.78);
+  box-shadow: inset 0 0 0 2px var(--kreide-line-strong);
+  transition: transform 0.15s var(--ease-out), opacity 0.3s;
+}
+.millionaer-joker:not(:disabled):active {
+  transform: scale(0.94);
+}
+button.millionaer-joker:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  color: var(--gelb);
+}
+.millionaer-joker:disabled {
+  cursor: default;
+}
+.millionaer-joker__ff {
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.millionaer-joker.is-passive {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+  color: var(--gelb);
+  border-style: dashed;
+}
+.millionaer-joker.is-used {
+  opacity: 0.38;
+  color: var(--kreide-2);
+  box-shadow: inset 0 0 0 2px var(--kreide-line);
+}
+.millionaer-joker.is-used::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 50%;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--rot);
+  transform: rotate(-24deg);
+  animation: millionaer-strike 0.35s var(--ease-out) both;
+}
+@keyframes millionaer-strike {
+  from {
+    transform: rotate(-24deg) scaleX(0);
+  }
+}
+
+/* Leiter-Streifen oben */
+.millionaer-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(5, 18, 15, 0.72);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  color: var(--kreide-2);
+}
+.millionaer-strip__dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+.millionaer-strip__dots i {
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-radius: 1.5px;
+  background: rgba(238, 245, 239, 0.14);
+  transition: background 0.4s;
+}
+.millionaer-strip__dots i.is-safe {
+  box-shadow: 0 0 0 1.5px var(--kreide-2);
+}
+.millionaer-strip__dots i.is-done {
+  background: var(--gelb);
+}
+.millionaer-strip__dots i.is-now {
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--gelb);
+  animation: millionaer-now 1.1s ease-in-out infinite;
+}
+@keyframes millionaer-now {
+  50% {
+    box-shadow: 0 0 0 2px var(--gelb), 0 0 10px 2px rgba(255, 210, 63, 0.55);
+  }
+}
+.millionaer-strip__txt {
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+.millionaer-strip__txt b {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--gelb);
+}
+
+/* Bühne */
+.millionaer-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 4px;
+}
+.millionaer-modnote {
+  font-size: var(--fs-small);
+  color: var(--gelb);
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1.5px dashed rgba(255, 210, 63, 0.55);
+  line-height: 1.3;
+}
+.millionaer-modnote.is-show {
+  text-align: center;
+  font-weight: 700;
+  animation: millionaer-pulse 0.9s ease-in-out infinite;
+}
+@keyframes millionaer-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Frage-Raute */
+.millionaer-q {
+  position: relative;
+  padding: 2px 0 4px;
+  animation: millionaer-zoom 0.5s var(--ease-out) both;
+}
+.millionaer-q::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--pad-x));
+  right: calc(-1 * var(--pad-x));
+  top: 50%;
+  height: 2px;
+  background: var(--kreide-line-strong);
+}
+.millionaer-q__box {
+  position: relative;
+  margin: 0 2px;
+  min-height: 104px;
+  padding: 16px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.millionaer-q__box::before,
+.millionaer-q__box::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 50%, calc(100% - 22px) 100%, 22px 100%, 0 50%);
+}
+.millionaer-q__box::before {
+  background: rgba(238, 245, 239, 0.62);
+}
+.millionaer-q__box::after {
+  inset: 2.5px;
+  background: #081d18;
+  clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 50%, calc(100% - 21px) 100%, 21px 100%, 0 50%);
+}
+.millionaer-q__box p {
+  position: relative;
+  z-index: 1;
+  font-size: 18.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+@keyframes millionaer-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+/* Antworten */
+.millionaer-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.millionaer-ansrow {
+  position: relative;
+  animation: millionaer-slide 0.45s var(--ease-out) both;
+}
+.millionaer-ansrow:nth-child(even) {
+  animation-name: millionaer-slide-r;
+}
+.millionaer-ansrow::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--pad-x));
+  right: calc(-1 * var(--pad-x));
+  top: 50%;
+  height: 2px;
+  background: var(--kreide-line);
+}
+@keyframes millionaer-slide {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes millionaer-slide-r {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+.millionaer-ans {
+  --ans-edge: rgba(238, 245, 239, 0.42);
+  --ans-fill: #0a221c;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% - 4px);
+  margin: 0 2px;
+  min-height: 54px;
+  padding: 9px 26px 9px 22px;
+  border: 0;
+  background: none;
+  color: var(--kreide);
+  text-align: left;
+  font-size: 16.5px;
+  font-weight: 650;
+  line-height: 1.22;
+  transition: opacity 0.35s, transform 0.15s var(--ease-out);
+}
+.millionaer-ans::before,
+.millionaer-ans::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%);
+  transition: background 0.25s;
+}
+.millionaer-ans::before {
+  background: var(--ans-edge);
+}
+.millionaer-ans::after {
+  inset: 2px;
+  background: var(--ans-fill);
+  clip-path: polygon(15px 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 15px 100%, 0 50%);
+}
+.millionaer-ans > * {
+  position: relative;
+  z-index: 1;
+}
+.millionaer-ans:not(:disabled):active {
+  transform: scale(0.985);
+}
+.millionaer-ans:disabled {
+  cursor: default;
+}
+.millionaer-ans__l {
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--gelb);
+  min-width: 22px;
+}
+.millionaer-ans__t {
+  flex: 1;
+}
+.millionaer-ans__key {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--gelb);
+  color: var(--gelb-ink);
+  font-weight: 900;
+  font-size: 15px;
+}
+.millionaer-ans.is-sel {
+  --ans-edge: var(--gelb);
+  --ans-fill: #1a3a1f;
+  animation: millionaer-sel 1s ease-in-out infinite;
+}
+@keyframes millionaer-sel {
+  50% {
+    --ans-fill: #24461f;
+    filter: brightness(1.15);
+  }
+}
+.millionaer-ans.is-locked {
+  --ans-edge: var(--gelb);
+  --ans-fill: var(--gelb);
+  color: var(--gelb-ink);
+  animation: millionaer-lockpop 0.4s var(--ease-spring);
+}
+.millionaer-ans.is-locked .millionaer-ans__l {
+  color: var(--gelb-ink);
+}
+@keyframes millionaer-lockpop {
+  0% {
+    transform: scale(0.97);
+  }
+  60% {
+    transform: scale(1.025);
+  }
+}
+.millionaer-ans.is-right {
+  --ans-edge: #eafff2;
+  --ans-fill: var(--gruen-ok);
+  color: #04200f;
+  animation: millionaer-blink 0.42s steps(1, end) 4;
+}
+.millionaer-ans.is-right .millionaer-ans__l {
+  color: #04200f;
+}
+@keyframes millionaer-blink {
+  50% {
+    --ans-fill: #0a221c;
+    color: var(--kreide);
+  }
+}
+.millionaer-ans.is-wrong {
+  --ans-edge: #ffd7d2;
+  --ans-fill: var(--rot);
+  color: #fff;
+  animation: millionaer-shake 0.45s var(--ease-out);
+}
+.millionaer-ans.is-wrong .millionaer-ans__l {
+  color: #fff;
+}
+@keyframes millionaer-shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+.millionaer-ans.is-gone {
+  opacity: 0.18;
+}
+.millionaer-stage.is-locked .millionaer-ans:not(.is-locked),
+.millionaer-stage.is-reveal .millionaer-ans:not(.is-locked):not(.is-right) {
+  opacity: 0.42;
+}
+.millionaer-stage.is-reveal .millionaer-ans.is-gone {
+  opacity: 0.18;
+}
+
+.millionaer-hint {
+  text-align: center;
+  font-size: var(--fs-micro);
+  color: var(--kreide-3);
+  margin-top: -2px;
+}
+
+/* Moderatortipp */
+.millionaer-tipp {
+  position: relative;
+  padding: 11px 14px 12px 16px;
+  border-radius: 16px;
+  background: rgba(5, 18, 15, 0.8);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 210, 63, 0.45);
+  animation: millionaer-up 0.4s var(--ease-out) both;
+}
+.millionaer-tipp__who {
+  display: block;
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gelb);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.millionaer-tipp p {
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.35;
+}
+@keyframes millionaer-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* Auflösung */
+.millionaer-fact {
+  padding: 13px 15px 14px;
+  border-radius: 16px;
+  background: rgba(5, 18, 15, 0.82);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line-strong);
+  animation: millionaer-up 0.45s var(--ease-out) 0.55s both;
+  scroll-margin-bottom: 12px;
+}
+.millionaer-fact__head {
+  font-family: var(--font-display);
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 6px;
+}
+.millionaer-fact.is-richtig .millionaer-fact__head {
+  color: var(--gruen-ok);
+}
+.millionaer-fact.is-falsch .millionaer-fact__head,
+.millionaer-fact.is-zeit .millionaer-fact__head {
+  color: var(--rot);
+}
+.millionaer-fact.is-chance .millionaer-fact__head,
+.millionaer-fact.is-aus .millionaer-fact__head {
+  color: var(--gelb);
+}
+.millionaer-fact__txt {
+  font-size: 15.5px;
+  line-height: 1.4;
+  color: var(--kreide-2);
+}
+
+/* Leiter */
+.millionaer-ladderscreen {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  min-height: 100%;
+}
+.millionaer-ladderscreen__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  line-height: 1;
+}
+.millionaer-ladderscreen__head span {
+  font-size: var(--fs-small);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--kreide-2);
+}
+.millionaer-ladderscreen__head b {
+  font-family: var(--font-display);
+  font-size: 54px;
+  font-weight: 900;
+  color: var(--gelb);
+  animation: millionaer-amount 0.6s var(--ease-spring) 0.5s both;
+}
+.millionaer-ladderscreen__head em {
+  font-style: normal;
+  font-size: var(--fs-micro);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gelb-ink);
+  background: var(--gelb);
+  border-radius: 999px;
+  padding: 3px 10px;
+  margin-top: 6px;
+}
+@keyframes millionaer-amount {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+.millionaer-ladderscreen .millionaer-jokers {
+  justify-content: center;
+}
+
+.millionaer-ladder {
+  --millionaer-rh: 29px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 4px;
+}
+.millionaer-ladder__hl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--millionaer-pos) * var(--millionaer-rh));
+  height: var(--millionaer-rh);
+  border-radius: 10px;
+  background: var(--gelb);
+  box-shadow: 0 0 18px -2px rgba(255, 210, 63, 0.55);
+  transition: top 0.75s var(--ease-spring);
+}
+.millionaer-ladder__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 20px 1fr;
+  align-items: center;
+  height: var(--millionaer-rh);
+  padding: 0 12px 0 8px;
+  color: var(--kreide-3);
+  font-family: var(--font-display);
+  transition: color 0.4s;
+}
+.millionaer-ladder__n {
+  font-size: 17px;
+  font-weight: 700;
+}
+.millionaer-ladder__d {
+  color: var(--gelb);
+  font-size: 11px;
+}
+.millionaer-ladder__a {
+  text-align: right;
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.millionaer-ladder__row.is-safe {
+  color: var(--kreide);
+}
+.millionaer-ladder__row.is-safe .millionaer-ladder__a {
+  font-weight: 900;
+}
+.millionaer-ladder__row.is-done {
+  color: var(--kreide-2);
+}
+.millionaer-ladder__row.is-top .millionaer-ladder__a {
+  font-size: 24px;
+  font-weight: 900;
+}
+.millionaer-ladder__row.is-target {
+  color: var(--gelb-ink);
+  transition-delay: 0.45s;
+}
+.millionaer-ladder__row.is-target .millionaer-ladder__d {
+  color: var(--gelb-ink);
+}
+
+/* Auswertung */
+.millionaer-sum {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  padding-top: 8px;
+}
+.millionaer-sum > svg,
+.millionaer-sum > span {
+  animation: millionaer-amount 0.55s var(--ease-spring) both;
+}
+.millionaer-sum__name {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  margin-top: 4px;
+}
+.millionaer-sum__amt {
+  font-family: var(--font-display);
+  font-size: var(--fs-mega);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--gelb);
+  font-variant-numeric: tabular-nums;
+}
+.millionaer-sum__note {
+  font-weight: 700;
+  margin-top: 4px;
+}
+.millionaer-sum__meta {
+  font-size: var(--fs-small);
+  color: var(--kreide-3);
+}
+.millionaer-table {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.millionaer-table li {
+  display: grid;
+  grid-template-columns: 24px 28px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: rgba(5, 18, 15, 0.66);
+  box-shadow: inset 0 0 0 1.5px var(--kreide-line);
+  animation: millionaer-up 0.35s var(--ease-out) both;
+}
+.millionaer-table li.is-me {
+  box-shadow: inset 0 0 0 2px var(--gelb);
+}
+.millionaer-table li.is-wait {
+  opacity: 0.5;
+}
+.millionaer-table__pos {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  color: var(--kreide-3);
+}
+.millionaer-table__name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.millionaer-table__amt {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--gelb);
+}
+.millionaer-table li.is-wait .millionaer-table__amt {
+  color: var(--kreide-3);
+  font-size: 15px;
+}
+
+@media (max-height: 700px) {
+  .millionaer-ladder {
+    --millionaer-rh: 23px;
+  }
+  .millionaer-ladder__a {
+    font-size: 18px;
+  }
+  .millionaer-ladder__row.is-top .millionaer-ladder__a {
+    font-size: 20px;
+  }
+  .millionaer-ladderscreen__head b {
+    font-size: 42px;
+  }
+  .millionaer-q__box {
+    min-height: 88px;
+    padding: 12px 26px;
+  }
+  .millionaer-q__box p {
+    font-size: 17px;
+  }
+  .millionaer-ans {
+    min-height: 48px;
+    font-size: 15.5px;
+  }
+  .millionaer-answers {
+    gap: 7px;
+  }
+}
+@media (max-width: 380px) {
+  .millionaer-joker {
+    width: 48px;
+  }
+  .millionaer-strip__dots {
+    gap: 4px;
+  }
+  .millionaer-strip__dots i {
+    width: 7px;
+    height: 7px;
+  }
+}
