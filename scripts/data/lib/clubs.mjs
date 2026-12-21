@@ -33,6 +33,7 @@ const RE_WOMEN = /\b(women|womens|ladies|femenino|feminino|feminine|feminin|frau
 const RE_YOUTH_LABEL =
   /\b(ii|iii|iv|b)$|\b(u|under) ?\d{2}s?\b|\bu\d{2}\b|\breserves?\b|\byouth\b|\bacademy\b|\bjuniors?\b|\bprimavera\b|\bnext gen\b|\bcastilla\b|^jong\b|\bamateure\b|\bamateurs\b|\bunder\b|\bjuvenil\b|\bsub \d{2}\b|\bmladost\b|\bdevelopment squad\b|\breserve team\b/;
 const RE_YOUTH_TYPE = /reserve|youth|\bb team|second team|farm team|academy|under-\d|under \d|junior|development team|feeder/;
+const RE_PLACE_TYPE = /\b(city|town|municipality|human settlement|commune|village|metropolis|sovereign state|country|region|province|district)\b/;
 const RE_NATIONAL_TYPE = /national (association )?(football|soccer) team|national team|national under|olympic (football|soccer) team/;
 const RE_NATIONAL_LABEL = /\bnational\b.*\b(team|side|eleven|xi)\b|\bnational (football|soccer)\b|nationalmannschaft|\bolympic (football|soccer) team\b/;
 const RE_NATIONAL_YOUTH = /\b(u|under) ?-?\d{2}s?\b|\bu-?\d{2}\b|youth|olympic|amateur|\bb\b|\bb team|futsal|beach|women|military|universit|students?|juniors?|junioren|\bxi\b|\bpartial\b|league xi|reserve/;
@@ -55,6 +56,8 @@ export function classifyTeam({ en = '', de = '', mul = '', typeLabels = [], type
   if (RE_WOMEN.test(all) || /women/.test(types)) return 'women';
   if (hasParent || RE_YOUTH_TYPE.test(types) || names.some((n) => RE_YOUTH_LABEL.test(n))) return 'reserve';
   if (!label) return 'other';
+  // Orte (z. B. Stadt Barcelona statt FC Barcelona) sind keine Vereine
+  if (RE_PLACE_TYPE.test(types) && !/club|team|association/.test(types)) return 'other';
   return 'club';
 }
 
@@ -64,13 +67,13 @@ const STOP = new Set(
   (
     'fc f c afc a f c cf c f sc s c sv vfb vfl tsg tsv fsv ssv spvgg bsc sk s k fk f k jk j k if bk ac a c as a s ss ssc us u s ' +
     'rc r c cd c d ud sd rcd ca c a club de del la calcio football futbol futebol kv krc k r rsc aa og ogc cs sl s l fbc hsc ' +
-    'e v ev sfc fbk ik ifk nk hnk gnk pfc pfk fsk ks mks gks ts sa s a cp c p cfc acf bc fk nk sad spa ' +
+    'csd e v ev sfc fbk ik ifk nk hnk gnk pfc pfk fsk ks mks gks ts sa s a cp c p cfc acf bc fk nk sad spa ' +
     'and of the et fussball'
   ).split(' ')
 );
 const SUFFIX = new Set('city town united rovers athletic wanderers albion county hotspur'.split(' '));
 const GENERIC_FIRST = new Set(
-  'real sporting racing atletico athletic dynamo dinamo olympique union borussia eintracht fortuna alemannia rot red inter deportivo club new san santa al el sport sportiva sociedad young royal royale'.split(
+  'nea real sporting racing atletico athletic dynamo dinamo olympique union borussia eintracht fortuna alemannia rot red inter deportivo club new san santa al el sport sportiva sociedad young royal royale'.split(
     ' '
   )
 );

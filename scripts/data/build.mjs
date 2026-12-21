@@ -11,10 +11,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { COUNTRY_HISTORIC_FALLBACK, COUNTRY_SPECIAL, LEAGUES } from './curated.mjs';
+import { COUNTRY_HISTORIC_FALLBACK, COUNTRY_SPECIAL, EXCLUDE_PLAYERS, LEAGUES } from './curated.mjs';
 import { autoShort, classifyTeam, colorFromName, colorsFromId, curatedIndex, norm, pickColors } from './lib/clubs.mjs';
 import { encodeDb, stringifyDb } from './lib/format.mjs';
 import { Sparql, chunk, qid, values } from './lib/sparql.mjs';
+import { WikidataApi } from './lib/api.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -27,14 +28,16 @@ const opt = (name, def) => {
 };
 const OUT = resolve(opt('out', resolve(root, 'public/data/football.json')));
 const CACHE = args.includes('--no-cache') ? null : resolve(opt('cache', resolve(root, '.tmp/wikidata-cache')));
-const MAX_PLAYERS = Number(opt('max', 32000));
+const MAX_PLAYERS = Number(opt('max', 26000));
 const MIN_SITELINKS = Number(opt('min-sitelinks', 3));
 /** Spieler aktueller Erst-/Zweitligisten bekommen eine niedrigere Schwelle (aktuelle Kader vollständig) */
 const MIN_SITELINKS_CURRENT = Number(opt('min-sitelinks-current', 2));
+const MAX_SQUAD_EXTRA = Number(opt('max-squad-extra', 8000));
 const TODAY = new Date().toISOString().slice(0, 10);
 const NOW_YEAR = Number(TODAY.slice(0, 4));
 
 const sp = new Sparql({ cacheDir: CACHE, minIntervalMs: Number(opt('interval', 350)) });
+const api = new WikidataApi({ cacheDir: CACHE });
 const t0 = Date.now();
 const log = (...a) => console.error(`[${((Date.now() - t0) / 1000).toFixed(0).padStart(4)} s]`, ...a);
 
@@ -60,6 +63,24 @@ const CLUB_TYPES = new Set([
   'Q14752149', // amateur football club
   'Q12973014' // sports team
 ]);
+
+const skipped = [];
+/** Abfrage über eine ID-Liste; bei Fehlschlag (Timeout, abgeschnittene Antwort) wird die Liste halbiert. */
+async function selectSplit(ids, build, label) {
+  try {
+    return await sp.select(build(ids), label, { retries: ids.length > 1 ? 1 : 6 });
+  } catch (e) {
+    if (ids.length <= 1) {
+      // Einzelner Datensatz scheitert dauerhaft: überspringen statt den ganzen Lauf abzubrechen
+      log(`  ⚠ ${label}: ${ids[0]} übersprungen (${String(e.message).slice(0, 80)})`);
+      skipped.push(ids[0]);
+      return [];
+    }
+    log(`  ✂ ${label}: teile ${ids.length} → 2 × ${Math.ceil(ids.length / 2)}`);
+    const mid = Math.ceil(ids.length / 2);
+    return [...(await selectSplit(ids.slice(0, mid), build, label)), ...(await selectSplit(ids.slice(mid), build, label))];
+  }
+}
 
 async function batched(ids, size, label, fn) {
   const out = [];
@@ -164,88 +185,83 @@ log(
 // =====================================================================
 log('2/6 Kandidaten …');
 const scopeIds = [...scope].sort();
-const candRows = await batched(scopeIds, 40, 'Kandidaten', (ids) =>
-  sp.select(
+const candRows = await batched(scopeIds, 12, 'Kandidaten', (batch) =>
+  selectSplit(batch, (ids) =>
     `SELECT DISTINCT ?p ?sl ?club WHERE {
       VALUES ?club { ${values(ids)} }
       ?p p:P54/ps:P54 ?club .
       ?p wikibase:sitelinks ?sl .
-      FILTER(?sl >= ${Math.min(MIN_SITELINKS, MIN_SITELINKS_CURRENT)})
+      FILTER(?sl >= ${Math.min(MIN_SITELINKS, 2)})
       FILTER NOT EXISTS { ?p wdt:P21 wd:Q6581072 }
     }`,
     'kandidaten'
   )
 );
-const candidates = new Map(); // p -> {sl, current}
-const topTierCurrent = new Set(
-  LEAGUES.filter((l) => l.tier <= 2).map((l) => l.id)
-);
-for (const r of candRows) {
-  const p = qid(r.p);
-  const c = qid(r.club);
-  const o = candidates.get(p) ?? { sl: Number(r.sl), current: false };
-  if (topTierCurrent.has(currentLeague.get(c))) o.current = true;
-  candidates.set(p, o);
-}
-let selected = [...candidates.entries()]
-  .filter(([, o]) => o.sl >= MIN_SITELINKS || (o.current && o.sl >= MIN_SITELINKS_CURRENT))
-  .sort((a, b) => b[1].sl - a[1].sl);
+const candidates = new Map(); // p -> sitelinks
+for (const r of candRows) candidates.set(qid(r.p), Number(r.sl));
+let selected = [...candidates.entries()].filter(([, sl]) => sl >= MIN_SITELINKS).sort((a, b) => b[1] - a[1]);
 if (selected.length > MAX_PLAYERS) selected = selected.slice(0, MAX_PLAYERS);
+log(`  ${candidates.size} Kandidaten, nach Bekanntheit ausgewählt: ${selected.length} (Sitelinks ≥ ${selected.at(-1)?.[1]})`);
+
+// 2b. Aktuelle Kader: offene Stationen (ohne Enddatum, Beginn in den letzten Jahren) bei aktuellen Ligavereinen,
+// damit auch weniger bekannte aktuelle Profis gefunden werden. Werden hinten angehängt (Cache-stabil).
+const selectedSet = new Set(selected.map(([p]) => p));
+const currentClubIds = [...currentLeague.keys()].sort();
+const squadRows = await batched(currentClubIds, 20, 'Aktuelle Kader', (batch) =>
+  selectSplit(batch, (ids) =>
+    `SELECT DISTINCT ?p ?sl WHERE {
+      VALUES ?club { ${values(ids)} }
+      ?p p:P54 ?st . ?st ps:P54 ?club ; pq:P580 ?start .
+      FILTER(YEAR(?start) >= ${NOW_YEAR - 6})
+      FILTER NOT EXISTS { ?st pq:P582 ?end }
+      ?p wikibase:sitelinks ?sl . FILTER(?sl >= ${MIN_SITELINKS_CURRENT})
+      FILTER NOT EXISTS { ?p wdt:P21 wd:Q6581072 }
+      FILTER NOT EXISTS { ?p wdt:P570 ?death }
+    }`,
+    'kader'
+  )
+);
+const extra = [...new Map(squadRows.map((r) => [qid(r.p), Number(r.sl)])).entries()]
+  .filter(([p]) => !selectedSet.has(p))
+  .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))
+  .slice(0, MAX_SQUAD_EXTRA);
+selected.push(...extra);
 const playerIds = selected.map(([p]) => p);
-log(`  ${candidates.size} Kandidaten, ausgewählt: ${playerIds.length} (Sitelinks ≥ ${selected.at(-1)?.[1].sl})`);
+log(`  + ${extra.length} aus aktuellen Kadern → ${playerIds.length} Spieler`);
 
 // =====================================================================
 // 3. Spieler-Details
 // =====================================================================
 log('3/6 Spieler-Details …');
 const P = new Map(playerIds.map((id) => [id, { id, labels: {}, alt: [], born: [], sport: [], cit: [], birthUk: [], pos: [], st: new Map(), sl: 0, dewiki: false }]));
-const BATCH = 200;
 
-await batched(playerIds, BATCH, 'Basisdaten', async (ids) => {
-  const rows = await sp.select(
-    `SELECT ?p ?born ?sl ?dewiki WHERE {
-      VALUES ?p { ${values(ids)} }
-      ?p wikibase:sitelinks ?sl .
-      OPTIONAL { ?p wdt:P569 ?born }
-      OPTIONAL { ?dewiki schema:about ?p ; schema:isPartOf <https://de.wikipedia.org/> }
-    }`,
+// Labels, Aliase, deutscher Wikipedia-Artikel über die Wikidata-API (schnell, 50 je Anfrage)
+await batched(playerIds, 50, 'Labels (API)', async (ids) => {
+  const res = await api.entities(ids, { sitefilter: 'dewiki' });
+  for (const [id, e] of res) {
+    const o = P.get(id);
+    if (!o) continue;
+    o.labels = e.labels;
+    o.alt = e.aliases;
+    o.dewiki = e.sitelinks.includes('dewiki');
+  }
+  return [];
+});
+await batched(playerIds, 300, 'Basisdaten', async (batch) => {
+  const rows = await selectSplit(batch, (ids) =>
+    `SELECT ?p ?born ?sl WHERE { VALUES ?p { ${values(ids)} } ?p wikibase:sitelinks ?sl . OPTIONAL { ?p wdt:P569 ?born } }`,
     'basis'
   );
   for (const r of rows) {
     const o = P.get(qid(r.p));
     o.sl = Number(r.sl);
-    if (r.dewiki) o.dewiki = true;
     const y = year(r.born);
     if (y && !o.born.includes(y)) o.born.push(y);
   }
   return [];
 });
-await batched(playerIds, BATCH, 'Labels', async (ids) => {
-  const rows = await sp.select(
-    `SELECT ?p ?de ?en ?mul WHERE {
-      VALUES ?p { ${values(ids)} }
-      OPTIONAL { ?p rdfs:label ?de FILTER(lang(?de)='de') }
-      OPTIONAL { ?p rdfs:label ?en FILTER(lang(?en)='en') }
-      OPTIONAL { ?p rdfs:label ?mul FILTER(lang(?mul)='mul') }
-    }`,
-    'labels'
-  );
-  for (const r of rows) {
-    const o = P.get(qid(r.p));
-    o.labels = { de: r.de, en: r.en, mul: r.mul };
-  }
-  return [];
-});
-await batched(playerIds, BATCH, 'Aliase', async (ids) => {
-  const rows = await sp.select(
-    `SELECT ?p ?a WHERE { VALUES ?p { ${values(ids)} } ?p skos:altLabel ?a FILTER(lang(?a) IN ('de','en','mul')) }`,
-    'aliase'
-  );
-  for (const r of rows) P.get(qid(r.p)).alt.push(r.a);
-  return [];
-});
-await batched(playerIds, BATCH, 'Nationen/Positionen', async (ids) => {
-  const rows = await sp.select(
+await batched(playerIds, 300, 'Nationen/Positionen', async (batch) => {
+  const rows = await selectSplit(batch, (ids) =>
     `SELECT ?p ?k ?v WHERE {
       VALUES ?p { ${values(ids)} }
       { ?p wdt:P1532 ?v BIND('s' AS ?k) } UNION { ?p wdt:P27 ?v BIND('c' AS ?k) } UNION { ?p wdt:P413 ?v BIND('p' AS ?k) }
@@ -260,18 +276,17 @@ await batched(playerIds, BATCH, 'Nationen/Positionen', async (ids) => {
   }
   return [];
 });
-await batched(playerIds, BATCH, 'Stationen', async (ids) => {
-  const rows = await sp.select(
-    `SELECT ?p ?st ?team ?start ?end ?apps ?goals ?acq WHERE {
+await batched(playerIds, 200, 'Stationen', async (batch) => {
+  const rows = await selectSplit(batch, (ids) =>
+    `SELECT ?p ?st ?team ?rank ?start ?end WHERE {
       VALUES ?p { ${values(ids)} }
-      ?p p:P54 ?st . ?st ps:P54 ?team .
-      FILTER NOT EXISTS { ?st wikibase:rank wikibase:DeprecatedRank }
+      ?p p:P54 ?st . ?st ps:P54 ?team ; wikibase:rank ?rank .
       OPTIONAL { ?st pq:P580 ?start } OPTIONAL { ?st pq:P582 ?end }
-      OPTIONAL { ?st pq:P1350 ?apps } OPTIONAL { ?st pq:P1351 ?goals } OPTIONAL { ?st pq:P1642 ?acq }
     }`,
     'stationen'
   );
   for (const r of rows) {
+    if (r.rank.endsWith('DeprecatedRank')) continue;
     const o = P.get(qid(r.p));
     const key = r.st.slice(r.st.lastIndexOf('/') + 1);
     let s = o.st.get(key);
@@ -280,9 +295,24 @@ await batched(playerIds, BATCH, 'Stationen', async (ids) => {
     const t = year(r.end);
     if (f) s.from.push(f);
     if (t) s.to.push(t);
-    if (r.apps !== undefined && /^\d+$/.test(r.apps)) s.apps.push(Number(r.apps));
-    if (r.goals !== undefined && /^\d+$/.test(r.goals)) s.goals.push(Number(r.goals));
-    if (r.acq) s.acq.push(qid(r.acq));
+  }
+  return [];
+});
+await batched(playerIds, 200, 'Einsätze/Tore', async (batch) => {
+  const rows = await selectSplit(batch, (ids) =>
+    `SELECT ?p ?st ?k ?v WHERE {
+      VALUES ?p { ${values(ids)} }
+      ?p p:P54 ?st .
+      { ?st pq:P1350 ?v BIND('a' AS ?k) } UNION { ?st pq:P1351 ?v BIND('g' AS ?k) } UNION { ?st pq:P1642 ?v BIND('q' AS ?k) }
+    }`,
+    'qualifier'
+  );
+  for (const r of rows) {
+    const o = P.get(qid(r.p));
+    const s = o.st.get(r.st.slice(r.st.lastIndexOf('/') + 1));
+    if (!s) continue;
+    if (r.k === 'q') s.acq.push(qid(r.v));
+    else if (/^\d+$/.test(r.v)) (r.k === 'a' ? s.apps : s.goals).push(Number(r.v));
   }
   return [];
 });
@@ -310,16 +340,23 @@ await batched(ukOnly, 150, 'UK-Landesteile', async (ids) => {
 log('4/6 Teams …');
 const teamIds = new Set();
 for (const o of P.values()) for (const s of o.st.values()) teamIds.add(s.team);
-const T = new Map([...teamIds].map((id) => [id, { id, labels: {}, types: [], parent: false, country: [], sl: 0, colors: [], short: [], alt: [] }]));
+const T = new Map([...teamIds].map((id) => [id, { id, labels: {}, types: [], parents: [], country: [], sl: 0, colors: [], short: [], alt: [] }]));
 const teamList = [...teamIds].sort();
-await batched(teamList, 300, 'Team-Basis', async (ids) => {
-  const rows = await sp.select(
-    `SELECT ?t ?de ?en ?mul ?sl ?country ?parent WHERE {
+await batched(teamList, 50, 'Team-Labels (API)', async (ids) => {
+  const res = await api.entities(ids);
+  for (const [id, e] of res) {
+    const o = T.get(id);
+    if (!o) continue;
+    o.labels = e.labels;
+    o.alt = e.aliases;
+  }
+  return [];
+});
+await batched(teamList, 300, 'Team-Basis', async (batch) => {
+  const rows = await selectSplit(batch, (ids) =>
+    `SELECT ?t ?sl ?country ?parent WHERE {
       VALUES ?t { ${values(ids)} }
       ?t wikibase:sitelinks ?sl .
-      OPTIONAL { ?t rdfs:label ?de FILTER(lang(?de)='de') }
-      OPTIONAL { ?t rdfs:label ?en FILTER(lang(?en)='en') }
-      OPTIONAL { ?t rdfs:label ?mul FILTER(lang(?mul)='mul') }
       OPTIONAL { ?t wdt:P17 ?country }
       OPTIONAL { ?t wdt:P831 ?parent }
     }`,
@@ -327,9 +364,8 @@ await batched(teamList, 300, 'Team-Basis', async (ids) => {
   );
   for (const r of rows) {
     const o = T.get(qid(r.t));
-    o.labels = { de: r.de, en: r.en, mul: r.mul };
     o.sl = Number(r.sl);
-    if (r.parent) o.parent = true;
+    if (r.parent && !o.parents.includes(qid(r.parent))) o.parents.push(qid(r.parent));
     if (r.country && !o.country.includes(qid(r.country))) o.country.push(qid(r.country));
   }
   return [];
@@ -354,7 +390,8 @@ for (const t of T.values()) {
     ...t.labels,
     typeIds: t.types,
     typeLabels: t.types.map((x) => typeLabel.get(x) ?? ''),
-    hasParent: t.parent
+    // P831 zählt nur, wenn der Mutterverein selbst Fußballer-Station ist (sonst z. B. Multisportverein → FC Barcelona fälschlich „Reserve“)
+    hasParent: t.parents.some((x) => x !== t.id && T.has(x))
   });
 }
 const clubTeamIds = [...T.values()].filter((t) => t.kind === 'club').map((t) => t.id);
@@ -384,8 +421,7 @@ await batched(clubTeamIds, 300, 'Kurznamen/Aliase', async (ids) => {
   const rows = await sp.select(
     `SELECT ?t ?k ?v WHERE {
       VALUES ?t { ${values(ids)} }
-      { ?t wdt:P1813 ?v FILTER(lang(?v) IN ('de','en','mul')) BIND('s' AS ?k) }
-      UNION { ?t skos:altLabel ?v FILTER(lang(?v) IN ('de','en','mul')) BIND('a' AS ?k) }
+      ?t wdt:P1813 ?v FILTER(lang(?v) IN ('de','en','mul')) BIND('s' AS ?k)
     }`,
     'kurznamen'
   );
@@ -468,7 +504,7 @@ const playersOut = [];
 let dropped = 0;
 for (const o of P.values()) {
   const name = pickName(o.labels);
-  if (!name || /^Q\d+$/.test(name)) {
+  if (!name || /^Q\d+$/.test(name) || EXCLUDE_PLAYERS.has(Number(String(o.id).replace(/^Q/, '')))) {
     dropped++;
     continue;
   }
@@ -645,4 +681,9 @@ log(
   `Fertig: ${playersOut.length} Spieler (${dropped} verworfen), ${clubsOut.length} Vereine, ` +
     `${(json.length / 1024 / 1024).toFixed(2)} MB → ${OUT}`
 );
-log(`SPARQL: ${sp.stats.requests} Anfragen, ${sp.stats.cached} aus Cache, ${sp.stats.retries} Wiederholungen`);
+if (skipped.length) log(`  ⚠ ${skipped.length} Datensätze übersprungen: ${skipped.slice(0, 20).join(' ')}`);
+if (skipped.length > 200) {
+  console.error('Zu viele übersprungene Datensätze – Abbruch');
+  process.exit(1);
+}
+log(`SPARQL: ${sp.stats.requests} Anfragen, ${sp.stats.cached} aus Cache, ${sp.stats.retries} Wiederholungen; API: ${api.stats.requests} Anfragen, ${api.stats.cached} aus Cache`);

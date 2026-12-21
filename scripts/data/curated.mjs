@@ -314,6 +314,16 @@ export const CLUBS = [
  * Länder-QIDs, die nicht direkt einen ISO-Code (P297) haben oder anders abgebildet werden.
  * null = historischer Staat, nur verwenden, wenn sonst nichts bekannt ist (dann fallback).
  */
+/** Prominente Nicht-Fußballer mit P54-Stationen (Jugend/Amateur) – würden die Bekanntheits-Schwellen verzerren. Wikidata-Nummern ohne „Q“. */
+export const EXCLUDE_PLAYERS = new Set([
+  39259, // Recep Tayyip Erdoğan
+  169963, // Jason Statham
+  122003, // Julio Iglesias
+  182655, // Rod Stewart
+  221074, // Bud Spencer
+  213504 // Charles Scott Sherrington
+]);
+
 export const COUNTRY_SPECIAL = {
   Q21: 'gb-eng', // England
   Q22: 'gb-sct', // Schottland
