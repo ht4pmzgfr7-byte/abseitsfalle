@@ -16,6 +16,8 @@ PREFIX wikibase: <http://wikiba.se/ontology#>
 PREFIX schema: <http://schema.org/>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX hint: <http://www.bigdata.com/queryHints#>
+PREFIX bd: <http://www.bigdata.com/rdf#>
 `;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,7 +38,7 @@ export class Sparql {
   }
 
   /** Führt eine SELECT-Abfrage aus und liefert die Zeilen als Objekte {var: string}. */
-  async select(query, label = 'query') {
+  async select(query, label = 'query', { retries = this.retries } = {}) {
     const full = PREFIXES + query;
     const key = createHash('sha1').update(full).digest('hex');
     const cacheFile = this.cacheDir ? join(this.cacheDir, key + '.json') : null;
@@ -87,13 +89,13 @@ export class Sparql {
       }
       attempt++;
       const status = res ? res.status : 0;
-      const retryable = !res || status === 429 || status >= 500 || status === 408;
+      const retryable = !!err || !res || status === 429 || status >= 500 || status === 408;
       let detail = err ? String(err.message ?? err) : `HTTP ${status}`;
       if (res && !res.ok) {
         const text = await res.text().catch(() => '');
         detail += ' ' + text.slice(0, 200).replace(/\s+/g, ' ');
       }
-      if (!retryable || attempt > this.retries) {
+      if (!retryable || attempt > retries) {
         throw new Error(`SPARQL ${label} fehlgeschlagen nach ${attempt} Versuch(en): ${detail}`);
       }
       this.stats.retries++;

@@ -1,0 +1,25 @@
+name: Daten-Test (temporär)
+on:
+  push:
+    branches: [data-pipeline]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build
+        run: node scripts/data/build.mjs --out .tmp/football.json 2>&1 | tee .tmp-build-log.txt
+      - name: Check
+        run: node scripts/data/check.mjs .tmp/football.json 2>&1 | tee -a .tmp-build-log.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: football
+          path: |
+            .tmp/football.json
+            .tmp-build-log.txt
+          if-no-files-found: warn
