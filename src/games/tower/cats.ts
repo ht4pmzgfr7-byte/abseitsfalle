@@ -1,5 +1,5 @@
 // Tower – geheime Kategorien aus der Datenbank. Besitzer: Spiele-Agent "tower".
-import type { FootballDb, PlayerRec, Position } from '@/data';
+import type { Criterion, FootballDb, PlayerRec, Position } from '@/data';
 import { sample, shuffle } from '@/core/random';
 
 export type Block =
@@ -120,6 +120,18 @@ export function testCat(db: FootballDb, c: { blocks: Block[] }, p: PlayerRec): b
   return c.blocks.every((b) => testBlock(db, b, p));
 }
 
+/** Alle Spieler, die eine Kategorie erfüllen – nutzt die DB-Indizes (Verein/Nation/Mitspieler) statt aller Spieler zu prüfen. */
+export function playersOfCat(db: FootballDb, c: { blocks: Block[] }): PlayerRec[] {
+  const crits: Criterion[] = [];
+  for (const b of c.blocks) {
+    if (b.k === 'club') crits.push({ type: 'club', club: b.v });
+    else if (b.k === 'nation') crits.push({ type: 'nation', nation: b.v });
+    else if (b.k === 'mate') crits.push({ type: 'teammate', player: b.v });
+  }
+  const base = crits.length ? db.playersWhere(...crits) : db.players;
+  return base.filter((p) => testCat(db, c, p));
+}
+
 export function blockLabel(db: FootballDb, b: Block): string {
   switch (b.k) {
     case 'nation':
@@ -182,7 +194,7 @@ export function buildPools(db: FootballDb): Pools {
   const ctries = topKeys(ctry, minM, 24);
   const cats: Cat[] = [];
   const push = (blocks: Block[], diff: 1 | 2 | 3) => {
-    const count = P.reduce((a, p) => a + (testCat(db, { blocks }, p) ? 1 : 0), 0);
+    const count = playersOfCat(db, { blocks }).length;
     if (count >= minM) cats.push({ blocks, diff, count });
   };
   nations.forEach((v) => push([{ k: 'nation', v }], 1));
@@ -221,7 +233,7 @@ export function suggest(pools: Pools, diff: 1 | 2 | 3, n = 3, avoid: string[] = 
 
 /** 5 Startspieler-Vorschläge + Tarnung (wie viele andere Kategorien er auch erfüllt). */
 export function startOptions(db: FootballDb, pools: Pools, c: Cat): { p: PlayerRec; cover: number }[] {
-  const fits = db.players.filter((p) => testCat(db, c, p)).sort((a, b) => b.fame - a.fame);
+  const fits = playersOfCat(db, c).sort((a, b) => b.fame - a.fame);
   const pick = sample(fits.slice(0, 14), Math.min(5, fits.length));
   const others = sample(
     pools.cats.filter((x) => catKey(x) !== catKey(c)),

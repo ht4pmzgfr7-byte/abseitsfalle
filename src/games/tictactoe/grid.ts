@@ -431,7 +431,7 @@ interface TttOpts {
   avoid?: string[];
 }
 
-export function makeTttGrid(db: FootballDb, o: TttOpts): GridDef {
+function tttOnce(db: FootballDb, o: TttOpts): GridDef {
   const ctx = getCtx(db);
   const rnd = seeded(o.seed);
   const n = ctx.n;
@@ -565,7 +565,7 @@ interface VgOpts {
 }
 
 /** Liefert ein 7×6-Raster. rows[0] = oberste (schwerste) Zeile, rows[5] = unterste (leichteste). */
-export function makeVgGrid(db: FootballDb, o: VgOpts): GridDef & { kind: VgKind } {
+function vgOnce(db: FootballDb, o: VgOpts): GridDef & { kind: VgKind } {
   const ctx = getCtx(db);
   const rnd = seeded(o.seed);
   const n = ctx.n;
@@ -663,6 +663,38 @@ export function makeVgGrid(db: FootballDb, o: VgOpts): GridDef & { kind: VgKind 
   }
   if (!best) throw new Error('Zu wenige Daten für ein Raster');
   return finish(best.f, best.kind, 'Kleine Datenbank – nicht jedes Feld ist lösbar. Im Zweifel entscheidet der Schiri.');
+}
+
+/* ---------- Robuste Einstiegspunkte ---------- */
+
+/** Mehrere Versuche mit anderem Seed, dann ohne Vermeidungsliste, ohne Zusatzregel und zuletzt mit der leichtesten Stufe – das Spiel soll nie am Raster scheitern. */
+function retry<T, O extends { seed: number; avoid?: string[]; difficulty: Difficulty }>(once: (o: O) => T, o: O, relax: (o: O, k: number) => O): T {
+  let last: unknown;
+  for (let k = 0; k < 8; k++) {
+    try {
+      return once(k === 0 ? o : relax({ ...o, seed: o.seed + k * 7919 }, k));
+    } catch (e) {
+      last = e;
+    }
+  }
+  throw last;
+}
+
+export function makeTttGrid(db: FootballDb, o: TttOpts): GridDef {
+  return retry((x) => tttOnce(db, x), o, (x, k) => ({
+    ...x,
+    avoid: k >= 3 ? [] : x.avoid,
+    extra: k >= 5 ? false : x.extra,
+    difficulty: k >= 6 ? 'leicht' : x.difficulty
+  }));
+}
+
+export function makeVgGrid(db: FootballDb, o: VgOpts): GridDef & { kind: VgKind } {
+  return retry((x) => vgOnce(db, x), o, (x, k) => ({
+    ...x,
+    avoid: k >= 3 ? [] : x.avoid,
+    difficulty: k >= 6 ? 'leicht' : x.difficulty
+  }));
 }
 
 /* ---------- Helfer ---------- */
