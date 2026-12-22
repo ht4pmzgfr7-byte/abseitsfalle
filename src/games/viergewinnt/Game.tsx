@@ -18,6 +18,7 @@ import {
   initials,
   refereeCheck,
   useCountdown,
+  hintContextOf,
   type PlayerPick
 } from '@/ui';
 import { critKey, fitsAll, makeVgGrid, newSeed, type Difficulty, type GridDef, type VgKind } from '../tictactoe/grid';
@@ -160,6 +161,8 @@ function VierGewinnt({ sides, settings, onExit, onFinish, db }: GameProps & { db
     setRun(r);
   };
   const def = run.def;
+  // Welche Kategorie-Arten kommen im Raster vor? → passende Hinweise in der Spielersuche verbergen
+  const hintCtx = hintContextOf([...def.rows, ...def.cols, ...(def.extra ? [def.extra] : [])]);
   const critsOf = (i: number): Criterion[] => [def.cols[i % W], def.rows[Math.floor(i / W)]];
   const taskOf = (i: number) => critsOf(i).map((c) => critShort(db, c)).join(' × ');
   const cellName = (i: number) => `Spalte ${(i % W) + 1} · Reihe ${H - Math.floor(i / W)}`;
@@ -606,6 +609,7 @@ function VierGewinnt({ sides, settings, onExit, onFinish, db }: GameProps & { db
           side={activeSide}
           color={colors[run.turn].color}
           crits={critsOf(ask)}
+          hints={hintCtx}
           where={cellName(ask)}
           timer={timer}
           onPick={(p) => onAnswer(ask, p)}

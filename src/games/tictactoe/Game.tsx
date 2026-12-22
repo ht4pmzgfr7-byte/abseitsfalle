@@ -16,6 +16,7 @@ import {
   flash,
   refereeCheck,
   useCountdown,
+  hintContextOf,
   type PlayerPick
 } from '@/ui';
 import { critKey, fitsAll, makeTttGrid, newSeed, type Difficulty, type GridDef, type TttCategories } from './grid';
@@ -129,6 +130,8 @@ function TicTacToe({ sides, settings, onExit, onFinish, db }: GameProps & { db: 
     setRun(r);
   };
   const def = run.def;
+  // Welche Kategorie-Arten kommen im Raster vor? → passende Hinweise in der Spielersuche verbergen
+  const hintCtx = hintContextOf([...def.rows, ...def.cols, ...(def.extra ? [def.extra] : [])]);
   const critsOf = (i: number): Criterion[] => [def.rows[Math.floor(i / 3)], def.cols[i % 3], ...(def.extra ? [def.extra] : [])];
   const taskOf = (i: number) => critsOf(i).map((c) => critShort(db, c)).join(' × ');
   const cellName = (i: number) => `Feld ${COLS[i % 3]}${Math.floor(i / 3) + 1}`;
@@ -577,6 +580,7 @@ function TicTacToe({ sides, settings, onExit, onFinish, db }: GameProps & { db: 
           side={activeSide}
           color={colors[run.turn].color}
           crits={critsOf(ask)}
+          hints={hintCtx}
           where={cellName(ask)}
           exclude={run.used}
           timer={timer}

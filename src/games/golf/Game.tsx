@@ -184,7 +184,9 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
     const r = await askPlayer({
       title: `${tipper.name}: Wer steht auf Platz ${hole.target}?`,
       subtitle: hole.list.title,
-      exclude: hidden ? [] : usedIds
+      exclude: hidden ? [] : usedIds,
+      // Ranglisten raten: jeder Hinweis (Land, Verein, Jahrgang, Position) würde den Platz verraten → nur Namen
+      context: { nation: true, club: true, league: true, teammate: true, born: true, position: true }
     });
     if (r) submitTip(r.text, r.player);
   };

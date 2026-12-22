@@ -19,12 +19,90 @@ export interface ClubPick {
   text: string;
 }
 
+/* ---------- Hinweise in der Vorschlagsliste (ohne Spoiler) ---------- */
+
+/**
+ * Welche Kategorie-Arten kommen im laufenden Spiel vor? true = diese Art kommt vor →
+ * der passende Hinweis wird in der Vorschlagsliste VERBORGEN (er würde die Lösung verraten).
+ * Beispiel Tic Tac Toe mit Feldern „Frankreich" und „Jahrgang 1990–1999": { nation: true, born: true }.
+ */
+export interface HintContext {
+  /** Nationen-Kategorie (verbirgt Flaggen) */
+  nation?: boolean;
+  /** Vereins-Kategorie (verbirgt den aktuellen Verein) */
+  club?: boolean;
+  /** Liga-Kategorie (verbirgt den aktuellen Verein) */
+  league?: boolean;
+  /** Mitspieler-Kategorie (verbirgt den aktuellen Verein) */
+  teammate?: boolean;
+  /** Jahrgangs-Kategorie (verbirgt das Geburtsjahr) */
+  born?: boolean;
+  /** Positions-Kategorie (verbirgt die Position) */
+  position?: boolean;
+}
+
+/** Ohne Angabe konservativ: nur Position und Name zeigen (Verein/Liga/Nation/Jahrgang könnten Kategorie sein). */
+const SAFE_CONTEXT: HintContext = { nation: true, club: true, league: true, teammate: true, born: true };
+
+/** Leitet den Hinweis-Kontext aus den Kategorien (Bedingungen) eines Spiels ab. */
+export function hintContextOf(criteria: Iterable<Criterion>): HintContext {
+  const c: HintContext = {};
+  for (const k of criteria) {
+    if (k.type === 'club') c.club = true;
+    else if (k.type === 'league') c.league = true;
+    else if (k.type === 'teammate') c.teammate = true;
+    else if (k.type === 'nation') c.nation = true;
+    else if (k.type === 'born') c.born = true;
+    else if (k.type === 'position') c.position = true;
+  }
+  return c;
+}
+
+const POS_LABEL: Record<string, string> = { TW: 'Torwart', AB: 'Abwehr', MF: 'Mittelfeld', ST: 'Sturm' };
+
+/**
+ * Aktueller Verein oder „Karriereende" – Heuristik aus den Stationen:
+ * - letzte Station offen (kein „bis") und Jahrgang nicht vor 1984 → aktueller Verein;
+ *   Jahrgang vor 1984 → eher beendet (Wikidata lässt Stationen alter Spieler oft offen);
+ * - letzte Station endete im Vorjahr oder früher → Karriereende (keine neuere Station bekannt);
+ * - sonst (Station endet dieses Jahr) → noch dort.
+ * Ohne Stationen: undefined (nichts anzeigen).
+ */
+function currentClubText(db: FootballDb, p: PlayerRec): string | undefined {
+  const last = p.stints[p.stints.length - 1];
+  if (!last) return undefined;
+  const year = new Date().getFullYear();
+  const to = last.to ?? 0;
+  const open = to <= 0;
+  if (open ? !!p.born && p.born < 1984 : to <= year - 1) return 'Karriereende';
+  const c = db.club(last.club);
+  return c ? c.short || c.name : undefined;
+}
+
+/** Hinweise je Vorschlag: Flaggen, Meta-Zeile (Position · Verein), Jahrgang – alles was nicht zu einer Kategorie passt. */
+function hintsOf(db: FootballDb, p: PlayerRec, ctx: HintContext) {
+  const parts: string[] = [];
+  if (!ctx.position && p.positions.length) parts.push(p.positions.slice(0, 2).map((x) => POS_LABEL[x] ?? x).join('/'));
+  if (!ctx.club && !ctx.league && !ctx.teammate) {
+    const cur = currentClubText(db, p);
+    if (cur) parts.push(cur);
+  }
+  return {
+    flags: ctx.nation ? [] : p.nations.slice(0, 2),
+    meta: parts.join(' · '),
+    year: ctx.born ? undefined : p.born
+  };
+}
+
 /* ---------- Spieler-Suche (Komponente) ---------- */
 
 /**
  * Suchfeld mit Live-Vorschlägen aus der Datenbank.
  * exclude: Spieler-IDs, die schon genannt wurden (werden ausgegraut).
  * allowFree: freie Eingabe erlauben, wenn Spieler fehlt (geht dann zum Schiri).
+ * context: welche Kategorie-Arten im Spiel vorkommen (siehe HintContext) – passende Hinweise
+ *   (Flagge, Verein, Jahrgang, Position) werden nicht gezeigt, damit nichts verraten wird.
+ *   Ohne Angabe: nur Name und Position.
  */
 export function PlayerSearch({
   onPick,
@@ -32,7 +110,8 @@ export function PlayerSearch({
   allowFree = true,
   placeholder = 'Spieler eintippen …',
   autoFocus = true,
-  filter
+  filter,
+  context
 }: {
   onPick: (p: PlayerPick) => void;
   exclude?: string[];
@@ -41,8 +120,11 @@ export function PlayerSearch({
   autoFocus?: boolean;
   /** Nur Vorschläge anzeigen, die diese Bedingung erfüllen (z. B. für Hilfen) */
   filter?: (p: PlayerRec) => boolean;
+  /** Kategorie-Arten des Spiels (verbirgt passende Hinweise); Standard: konservativ */
+  context?: HintContext;
 }) {
   const db = useDb();
+  const ctx = context ?? SAFE_CONTEXT;
   const [q, setQ] = useState('');
   const ex = useMemo(() => new Set(exclude), [exclude.join('|')]);
   const hits = useMemo(() => {
@@ -59,6 +141,11 @@ export function PlayerSearch({
         {db &&
           hits.map((p) => {
             const used = ex.has(p.id);
+            const h = hintsOf(db, p, ctx);
+            // Gleichnamige Treffer sonst nicht unterscheidbar: ein verborgenes Merkmal ergänzen (erst Jahrgang, sonst eine Flagge)
+            const same = hits.some((o) => o !== p && o.name === p.name);
+            const year = h.year ?? (same ? p.born : undefined);
+            const flags = same && !h.flags.length && !year ? p.nations.slice(0, 1) : h.flags;
             return (
               <li key={p.id}>
                 <button
@@ -70,18 +157,18 @@ export function PlayerSearch({
                     onPick({ player: p, text: p.name });
                   }}
                 >
-                  <span class="ui-search__flags">
-                    {p.nations.slice(0, 2).map((n) => (
-                      <Flag code={n} size={15} />
-                    ))}
-                  </span>
+                  {flags.length > 0 && (
+                    <span class="ui-search__flags">
+                      {flags.map((n) => (
+                        <Flag code={n} size={15} />
+                      ))}
+                    </span>
+                  )}
                   <span class="ui-search__main">
                     <span class="ui-search__name">{p.name}</span>
-                    <span class="ui-search__meta">
-                      {used ? 'schon genannt' : careerLine(db, p)}
-                    </span>
+                    {(used || h.meta) && <span class="ui-search__meta">{used ? 'schon genannt' : h.meta}</span>}
                   </span>
-                  {p.born && <span class="ui-search__year">{p.born}</span>}
+                  {year && <span class="ui-search__year">{year}</span>}
                 </button>
               </li>
             );
@@ -103,12 +190,6 @@ export function PlayerSearch({
   );
 }
 
-function careerLine(db: FootballDb, p: PlayerRec): string {
-  const clubs = db.clubsOf(p);
-  const names = clubs.slice(-3).map((c) => c.short || c.name);
-  return names.join(' → ') || '—';
-}
-
 /* ---------- Spieler fragen (Vollbild, imperativ) ---------- */
 
 interface AskPlayerReq {
@@ -116,6 +197,8 @@ interface AskPlayerReq {
   subtitle?: string;
   exclude?: string[];
   allowFree?: boolean;
+  /** Kategorie-Arten des Spiels (siehe HintContext) */
+  context?: HintContext;
   resolve: (p: PlayerPick | null) => void;
 }
 const askPlayerReq = signal<AskPlayerReq | null>(null);
@@ -155,7 +238,7 @@ function AskPlayerView() {
           <IconClose />
         </button>
       </div>
-      <PlayerSearch onPick={done} exclude={r.exclude} allowFree={r.allowFree ?? true} />
+      <PlayerSearch onPick={done} exclude={r.exclude} allowFree={r.allowFree ?? true} context={r.context} />
     </div>
   );
 }

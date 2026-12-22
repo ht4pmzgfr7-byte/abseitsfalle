@@ -14,6 +14,8 @@ import {
   IconWhistle,
   Jersey,
   PlayerSearch,
+  hintContextOf,
+  type HintContext,
   Scoreboard,
   Spinner,
   TextField,
@@ -48,6 +50,9 @@ interface Pending {
 }
 
 /* ---------- Prüf-Helfer ---------- */
+
+/** Offene Kategorie: keine Hinweise in der Spielersuche (nur Name) */
+const HIDE_ALL_HINTS: HintContext = { nation: true, club: true, league: true, teammate: true, born: true, position: true };
 
 function lev1(a: string, b: string): boolean {
   if (Math.abs(a.length - b.length) > 1) return false;
@@ -510,7 +515,13 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
           <div class="werweissmehr-input__cat">{cat.title}</div>
           {activeBlock}
           {cat.kind === 'player' ? (
-            <PlayerSearch onPick={(p) => submit({ text: p.text, player: p.player })} exclude={exP} allowFree />
+            <PlayerSearch
+              onPick={(p) => submit({ text: p.text, player: p.player })}
+              exclude={exP}
+              allowFree
+              // Hinweise nach den Bedingungen der Kategorie verbergen; offene Kategorien (Schiri): alles verbergen
+              context={db && cat.crit?.(db) ? hintContextOf(cat.crit(db) ?? []) : HIDE_ALL_HINTS}
+            />
           ) : cat.kind === 'club' ? (
             <ClubInput onPick={submit} exclude={exC} />
           ) : (

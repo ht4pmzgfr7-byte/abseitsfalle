@@ -9,6 +9,7 @@ import type { ClubRec, FootballDb, PlayerRec } from '@/data';
 import {
   askClub,
   askPlayer,
+  type HintContext,
   askText,
   burstConfetti,
   Button,
@@ -164,7 +165,7 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
     let e: Entry | null = null;
     setBusy(true);
     if (cat.obj === 'player') {
-      const r = await askPlayer({ title, subtitle, exclude: leg.used });
+      const r = await askPlayer({ title, subtitle, exclude: leg.used, context: hintContext501(cat) });
       if (r) e = { name: r.text, key: r.player?.id ?? 'n:' + normalize(r.text), player: r.player };
     } else if (cat.obj === 'club') {
       const r = await askClub({ title, subtitle, exclude: leg.used });
@@ -395,6 +396,17 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
       {fx && <ThrowFx fx={fx} onDone={fxDone} />}
     </GameFrame>
   );
+}
+
+/**
+ * Welche Hinweise in der Spielersuche dürfen die Zahl nicht verraten? Nach Kategorie:
+ * Jahrgang → Geburtsjahr; Länderspiele/-tore → Land; sonst (Verein, Liga, eigene/offene Kategorien) → Verein.
+ * Eigene Kategorien kennen wir nicht → alles verbergen.
+ */
+function hintContext501(cat: Cat501): HintContext {
+  if (cat.custom) return { nation: true, club: true, league: true, teammate: true, born: true, position: true };
+  const k = cat.db?.kind;
+  return { born: k === 'born2', nation: k === 'caps' || k === 'intlGoals', club: k !== 'caps' && k !== 'intlGoals' && k !== 'born2' };
 }
 
 /* ---------- Teile ---------- */

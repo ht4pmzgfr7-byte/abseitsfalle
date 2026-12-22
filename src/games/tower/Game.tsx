@@ -147,7 +147,9 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
     const r = await askPlayer({
       title: 'Darf ich … haben?',
       subtitle: `${sides[me].name} fragt ${sides[opp].name}`,
-      exclude: [...st[me].tested.filter((k) => !k.startsWith('n:')), st[opp].start?.id ?? '']
+      exclude: [...st[me].tested.filter((k) => !k.startsWith('n:')), st[opp].start?.id ?? ''],
+      // Die Kategorie ist für den Fragenden geheim – Hinweise dienen nur dazu, Namensvetter zu erkennen
+      context: {}
     });
     setBusy(false);
     if (!r) return;
@@ -699,7 +701,7 @@ function GuessBuilder({
       return;
     }
     if (k === 'mate') {
-      const r = await askPlayer({ title: 'Mitspieler von …?', allowFree: false });
+      const r = await askPlayer({ title: 'Mitspieler von …?', allowFree: false, context: {} });
       if (r?.player) add({ k: 'mate', v: r.player.id });
       return;
     }

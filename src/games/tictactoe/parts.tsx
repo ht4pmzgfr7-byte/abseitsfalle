@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { inkOn } from '@/core/roster';
 import type { Side } from '@/core/types';
 import type { Criterion, FootballDb, PlayerRec } from '@/data';
-import { Crest, Flag, Jersey, PlayerSearch, Sheet, TimerBar, TimerRing, type PlayerPick } from '@/ui';
+import { Crest, Flag, Jersey, PlayerSearch, Sheet, TimerBar, TimerRing, type HintContext, type PlayerPick } from '@/ui';
 import { cellSolutions } from './grid';
 import './tictactoe.css';
 
@@ -240,6 +240,7 @@ export function AnswerOverlay({
   where,
   exclude,
   timer,
+  hints,
   onPick,
   onCancel
 }: {
@@ -247,6 +248,8 @@ export function AnswerOverlay({
   side: Side;
   color: string;
   crits: Criterion[];
+  /** Kategorie-Arten des ganzen Rasters: passende Hinweise in der Suche werden verborgen (kein Spoiler) */
+  hints: HintContext;
   /** z. B. "Feld B2" */
   where?: string;
   exclude?: string[];
@@ -288,7 +291,7 @@ export function AnswerOverlay({
         ))}
       </div>
       {timer && <TimerBar left={timer.left} total={timer.total} />}
-      <PlayerSearch onPick={onPick} exclude={exclude} allowFree placeholder="Spielername eintippen …" />
+      <PlayerSearch onPick={onPick} exclude={exclude} allowFree placeholder="Spielername eintippen …" context={hints} />
     </div>
   );
 }
