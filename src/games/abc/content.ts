@@ -15,6 +15,8 @@ export interface AbcQuestion {
   alt: string[];
   /** automatisch aus der Datenbank erzeugt */
   gen?: boolean;
+  /** nur bei erzeugten Fragen: der Nachname, auf den sich der Buchstabe bezieht (a ist der volle Name) */
+  surname?: string;
 }
 
 const RAW = `

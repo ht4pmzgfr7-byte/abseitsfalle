@@ -6,7 +6,7 @@ import type { GameProps, Side } from '@/core/types';
 import { sfx } from '@/core/audio';
 import { load, save } from '@/core/storage';
 import { pick, shuffle } from '@/core/random';
-import { getDb, normalize, type FootballDb } from '@/data';
+import { getDb, type FootballDb } from '@/data';
 import {
   Button,
   Countdown,
@@ -23,6 +23,7 @@ import {
   useCountdown
 } from '@/ui';
 import { ALPHABET, CONTAINS_LETTERS, QUESTIONS, type AbcQuestion } from './content';
+import { fitsLetter, isLetter, surname } from './names';
 
 type Level = 'mix' | 'leicht' | 'schwer';
 type St = 'open' | 'right' | 'wrong';
@@ -40,23 +41,12 @@ interface Turn {
 /* ---------- Fragen ziehen ---------- */
 
 const USED_KEY = 'abc-used';
-const PARTICLES = new Set(['van', 'von', 'de', 'der', 'den', 'da', 'di', 'del', 'della', 'dos', 'das', 'do', 'le', 'la', 'ter', 'ten', 'mac', 'el', 'al', 'ben']);
-
-function surname(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  let i = parts.length - 1;
-  while (i > 1 && PARTICLES.has(parts[i - 1].toLowerCase())) i--;
-  return parts.slice(i).join(' ');
-}
-
 function generate(db: FootballDb | null, letter: string, contains: boolean, used: Set<string>, level: Level): AbcQuestion | null {
   if (!db) return null;
   const minFame = level === 'leicht' ? 55 : level === 'schwer' ? 20 : 35;
-  const L = letter.toLowerCase();
   const cands = db.players.filter((p) => {
     if (p.fame < minFame || used.has(p.id) || p.stints.length < 2 || !/\s/.test(p.name.trim())) return false;
-    const s = normalize(surname(p.name));
-    return contains ? s.includes(L) : s.startsWith(L);
+    return fitsLetter(surname(p.name), letter, contains);
   });
   if (!cands.length) return null;
   cands.sort((a, b) => b.fame - a.fame);
@@ -67,7 +57,11 @@ function generate(db: FootballDb | null, letter: string, contains: boolean, used
   const nat = p.nations[0] ? db.nationName(p.nations[0]) : '';
   let q = `${pos}${nat ? ` aus ${nat}` : ''}${p.born ? `, Jahrgang ${p.born}` : ''}.`;
   if (clubs.length) q += ` Stationen u. a.: ${clubs.map((c) => c.name).join(', ')}.`;
-  return { id: 'gen-' + p.id, letter, contains, hint: 'Nachname', d: 2, q, a: p.name, alt: p.aliases.slice(0, 2), gen: true };
+  // Gemeint ist immer der Nachname (inkl. Partikel wie „van der", „de"): wird in der Lösung ausdrücklich
+  // als „Nachname: …" gezeigt – so ist klar, woher der Buchstabe kommt (Vorname/Zweitname zählen nicht).
+  const sn = surname(p.name);
+  const alt = p.aliases.filter((x) => x && x !== p.name && x !== sn).slice(0, 2);
+  return { id: 'gen-' + p.id, letter, contains, hint: 'Nachname', d: 2, q, a: p.name, alt, surname: sn, gen: true };
 }
 
 class Picker {
@@ -94,6 +88,11 @@ class Picker {
     }
     return q;
   }
+}
+
+/** Hebt den gesuchten Buchstaben im Text hervor (Akzente/Umlaute werden mitgezählt). */
+function Hl({ text, letter }: { text: string; letter: string }) {
+  return <>{[...text].map((ch) => (isLetter(ch, letter) ? <mark class="abc-hl">{ch}</mark> : ch))}</>;
 }
 
 const mmss = (s: number) => {
@@ -304,6 +303,11 @@ function RoundView({
               <li>
                 <b>Passe</b> – der Buchstabe kommt im nächsten Umlauf wieder.
               </li>
+              {letters.some((l) => CONTAINS_LETTERS.has(l)) && (
+                <li>
+                  Bei <b>{letters.filter((l) => CONTAINS_LETTERS.has(l)).join(', ')}</b> muss der Buchstabe nur im Namen vorkommen – sag das beim Vorlesen dazu.
+                </li>
+              )}
             </ul>
             <p class="abc-ready__time">
               {letters.length} Buchstaben · {mmss(seconds)} Min.
@@ -441,9 +445,19 @@ function RoundView({
             {q.gen && <span class="abc-chip abc-chip--dim">aus der Datenbank</span>}
           </div>
           <p class="abc-q__text">{q.q}</p>
+          {q.contains && (
+            <p class="abc-q__contains">
+              <span>Ansage:</span> „Gesucht: Antwort mit <b>{slot.letter}</b> im Namen – nicht unbedingt am Anfang.“
+            </p>
+          )}
           <div class="abc-q__sol">
             <span class="abc-q__sollabel">Lösung</span>
-            <b>{q.a}</b>
+            <b>{q.contains ? <Hl text={q.a} letter={slot.letter} /> : q.a}</b>
+            {q.surname && (
+              <small>
+                Nachname: <strong>{q.contains ? <Hl text={q.surname} letter={slot.letter} /> : q.surname}</strong>
+              </small>
+            )}
             {q.alt.length > 0 && <small>auch: {q.alt.join(', ')}</small>}
           </div>
         </div>
