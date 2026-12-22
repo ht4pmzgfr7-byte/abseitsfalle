@@ -15,6 +15,7 @@ import {
   flash,
   GameFrame,
   IconButton,
+  IconCheck,
   IconClose,
   IconExternal,
   IconPlus,
@@ -761,50 +762,59 @@ function EntryView({
   const wiki = `https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(entry.name)}`;
   return (
     <div class="fuenfnulleins-entry" role="dialog" aria-modal="true" style={{ ['--sc' as string]: side.color }}>
-      <div class="fuenfnulleins-entry__head">
-        <div>
-          <p class="fuenfnulleins-entry__kicker">{cat.title}</p>
-          <h2 class="fuenfnulleins-entry__name">{entry.name}</h2>
-        </div>
-        <button type="button" class="ui-iconbtn" aria-label="Zurück" onClick={onCancel}>
-          <IconClose />
-        </button>
-      </div>
-      <div class="fuenfnulleins-entry__look">
-        <a href={transfermarktUrl(entry.name)} target="_blank" rel="noopener noreferrer">
-          Transfermarkt <IconExternal size={15} />
-        </a>
-        <a href={wiki} target="_blank" rel="noopener noreferrer">
-          Wikipedia <IconExternal size={15} />
-        </a>
-        {suggestion !== null && (
-          <button
-            type="button"
-            class="fuenfnulleins-entry__sugg"
-            onClick={() => {
-              sfx.select();
-              setVal(String(suggestion));
-            }}
-          >
-            Datenbank: <b>{suggestion}</b>
+      {/* Oben scrollt alles (Name, Links, Anzeige, Ziffernblock); die Aktionszeile unten bleibt fest sichtbar. */}
+      <div class="fuenfnulleins-entry__scroll">
+        <div class="fuenfnulleins-entry__head">
+          <div>
+            <p class="fuenfnulleins-entry__kicker">{cat.title}</p>
+            <h2 class="fuenfnulleins-entry__name">{entry.name}</h2>
+          </div>
+          <button type="button" class="ui-iconbtn" aria-label="Zurück" onClick={onCancel}>
+            <IconClose />
           </button>
-        )}
+        </div>
+        <div class="fuenfnulleins-entry__look">
+          <a href={transfermarktUrl(entry.name)} target="_blank" rel="noopener noreferrer">
+            Transfermarkt <IconExternal size={15} />
+          </a>
+          <a href={wiki} target="_blank" rel="noopener noreferrer">
+            Wikipedia <IconExternal size={15} />
+          </a>
+          {suggestion !== null && (
+            <button
+              type="button"
+              class="fuenfnulleins-entry__sugg"
+              onClick={() => {
+                sfx.select();
+                setVal(String(suggestion));
+              }}
+            >
+              Datenbank: <b>{suggestion}</b>
+            </button>
+          )}
+        </div>
+        <p class="fuenfnulleins-entry__help">
+          Zahl nachschlagen und eintippen ({cat.unit || 'Wert'}).{cat.hint ? ` ${cat.hint}` : ''}
+          {suggestion !== null && dbVersion ? ` Datenbank-Stand ${dbVersion} – bitte prüfen.` : ''}
+        </p>
+        <div class={`fuenfnulleins-entry__display ${status.cls}`}>
+          <span class="fuenfnulleins-entry__num">{val || '0'}</span>
+          <span class="fuenfnulleins-entry__status">{status.txt}</span>
+        </div>
+        <Keypad value={val} onChange={setVal} />
       </div>
-      <p class="fuenfnulleins-entry__help">
-        Zahl nachschlagen und eintippen ({cat.unit || 'Wert'}).{cat.hint ? ` ${cat.hint}` : ''}
-        {suggestion !== null && dbVersion ? ` Datenbank-Stand ${dbVersion} – bitte prüfen.` : ''}
-      </p>
-      <div class={`fuenfnulleins-entry__display ${status.cls}`}>
-        <span class="fuenfnulleins-entry__num">{val || '0'}</span>
-        <span class="fuenfnulleins-entry__status">{status.txt}</span>
-      </div>
-      <Keypad value={val} onChange={setVal} />
       <div class="fuenfnulleins-entry__actions">
-        <Button variant="danger" onClick={onInvalid}>
-          Passt nicht · 0
+        <Button variant="danger" size="lg" onClick={onInvalid}>
+          <span class="fuenfnulleins-entry__btn">
+            <b>Passt nicht</b>
+            <small>zählt 0</small>
+          </span>
         </Button>
-        <Button size="lg" disabled={!val} onClick={() => onThrow(v)}>
-          Werfen
+        <Button size="lg" disabled={!val} onClick={() => onThrow(v)} icon={<IconCheck size={26} />}>
+          <span class="fuenfnulleins-entry__btn">
+            <b>Bestätigen</b>
+            <small>{val ? `${v} ${cat.unit || 'Punkte'} für ${entry.name}` : 'erst Zahl eintippen'}</small>
+          </span>
         </Button>
       </div>
     </div>
