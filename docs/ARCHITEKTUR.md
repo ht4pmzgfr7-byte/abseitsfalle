@@ -44,6 +44,6 @@ Alle Fakten müssen stimmen: mit WebSearch prüfen, im Zweifel weglassen. Zeitlo
 ## Testen
 - Typen: `npx tsc --noEmit` (Fehler in fremden Ordnern ignorieren, nicht anfassen).
 - Eigener Dev-Server (jeder Agent eigener Port!): `npx vite --port <PORT> --strictPort --host 127.0.0.1 > /tmp/vite<PORT>.log 2>&1 &`
-- Direktstart mit Demo-Spielern: `http://127.0.0.1:<PORT>/abseitsfalle/?dev=<id>&n=<anzahl>` (`&teams=1` für 2 Teams, `&s.<key>=<wert>` für Einstellungen, `&lobby=1` für die Lobby).
+- Direktstart mit Demo-Spielern: `http://127.0.0.1:<PORT>/abseitsfalle/?dev=<id>&n=<anzahl>` (`&teams=1` für 2 Teams, `&s.<key>=<wert>` für Einstellungen, `&lobby=1` für die Lobby; nur 501: `&cat=<kategorie-id>` legt diese Kategorie als erste in den Pot, z. B. `bl-tore`).
 - Screenshots im iPhone-Format: `python3 scripts/shot.py "<url>" /tmp/x.png --wait 3500 --tap "Ich bin Lena" --type "Müller" --shot /tmp/zwischen.png` (siehe Kopf von scripts/shot.py). Gibt Seitenfehler aus. Bilder mit dem Read-Tool ansehen. Sparsam: nur wenige gezielte Screenshots.
 - Kein `vite build` parallel laufen lassen (teilt sich dist/) – das macht der Lead.

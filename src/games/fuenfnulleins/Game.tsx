@@ -15,9 +15,9 @@ import {
   Button,
   flash,
   GameFrame,
+  IconBack,
   IconButton,
   IconCheck,
-  IconClose,
   IconExternal,
   IconPlus,
   IconShuffle,
@@ -110,7 +110,13 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
   const n = sides.length;
   const sideById = useMemo(() => Object.fromEntries(sides.map((s) => [s.id, s])), [sides]);
 
-  const [pot, setPot] = useState<Cat501[]>(() => shuffle(CATEGORIES));
+  const [pot, setPot] = useState<Cat501[]>(() => {
+    const p = shuffle(CATEGORIES);
+    // Test-Abkürzung: ?cat=<kategorie-id> legt diese Kategorie als erste in den Pot.
+    const want = new URLSearchParams(location.search).get('cat');
+    const at = want ? p.findIndex((c) => c.id === want) : -1;
+    return at > 0 ? [p[at], ...p.slice(0, at), ...p.slice(at + 1)] : p;
+  });
   const [potIdx, setPotIdx] = useState(0);
   const [phase, setPhase] = useState<Phase>('draw');
   const [starter, setStarter] = useState(0);
@@ -119,6 +125,7 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
   const [leg, setLeg] = useState<Leg | null>(null);
   const [undo, setUndo] = useState<{ leg: Leg; results: LegResult[]; phase: Phase }[]>([]);
   const [entry, setEntry] = useState<Entry | null>(null);
+  const [val, setVal] = useState('');
   const [fx, setFx] = useState<ThrowFxReq | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -181,6 +188,7 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
       return;
     }
     sfx.select();
+    setVal('');
     setEntry(e);
   };
 
@@ -377,21 +385,37 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
     );
   }
 
+  // Eingabe der Zahl: ersetzt Kopf, Spielfläche und Wurf-Footer des Rahmens (keine zweite fixierte Leiste).
+  const entering = !!(entry && leg && active);
   return (
-    <GameFrame title="501" onExit={onExit} top={top} footer={footer} right={right} class="fuenfnulleins">
-      {body ?? <Spinner />}
-      {entry && leg && active && (
-        <EntryView
-          entry={entry}
-          cat={leg.cat}
-          rest={leg.rests[active.id]}
-          side={active}
-          suggestion={dbSuggest(db, leg.cat, entry)}
+    <GameFrame
+      title="501"
+      onExit={onExit}
+      top={entering ? undefined : top}
+      footer={
+        entering ? (
+          <EntryActions cat={leg!.cat} entry={entry!} val={val} onThrow={(v) => commit(v, entry!.name, undefined, entry!.key)} onInvalid={() => commit(0, entry!.name, 'passt', entry!.key)} />
+        ) : (
+          footer
+        )
+      }
+      right={entering ? null : right}
+      class="fuenfnulleins"
+    >
+      {entering ? (
+        <EntryBody
+          entry={entry!}
+          cat={leg!.cat}
+          rest={leg!.rests[active!.id]}
+          side={active!}
+          val={val}
+          suggestion={dbSuggest(db, leg!.cat, entry!)}
           dbVersion={db?.version}
+          onVal={setVal}
           onCancel={() => setEntry(null)}
-          onThrow={(v) => commit(v, entry.name, undefined, entry.key)}
-          onInvalid={() => commit(0, entry.name, 'passt', entry.key)}
         />
+      ) : (
+        (body ?? <Spinner />)
       )}
       {fx && <ThrowFx fx={fx} onDone={fxDone} />}
     </GameFrame>
@@ -738,98 +762,117 @@ function BullView({ sides, mode, onDone }: { sides: Side[]; mode: string; onDone
   );
 }
 
-function EntryView({
+/** Status unter der Zahl: Rest, Checkout, überworfen … */
+function entryStatus(val: string, rest: number) {
+  const v = Number(val || 0);
+  const after = rest - v;
+  if (!val) return { cls: '', txt: `Rest ${rest}` };
+  if (v > 180) return { cls: 'is-bad', txt: 'Über 180 – zählt null' };
+  if (after < -9) return { cls: 'is-bad', txt: `Überworfen – Rest bleibt ${rest}` };
+  if (after <= 0) return { cls: 'is-win', txt: `Checkout! (${after})` };
+  return { cls: 'is-ok', txt: `Rest ${rest} → ${after}` };
+}
+
+/** Zahleneingabe (Inhalt): Name, Links, Zahl, Ziffernblock. Scrollt im Spielrahmen; die Aktionen stehen im Footer (EntryActions). */
+function EntryBody({
   entry,
   cat,
   rest,
   side,
+  val,
   suggestion,
   dbVersion,
-  onCancel,
-  onThrow,
-  onInvalid
+  onVal,
+  onCancel
 }: {
   entry: Entry;
   cat: Cat501;
   rest: number;
   side: Side;
+  val: string;
   suggestion: number | null;
   dbVersion?: string;
+  onVal: (v: string) => void;
   onCancel: () => void;
+}) {
+  const status = entryStatus(val, rest);
+  const wiki = `https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(entry.name)}`;
+  return (
+    <div class="fuenfnulleins-entry" style={{ ['--sc' as string]: side.color }}>
+      <div class="fuenfnulleins-entry__head">
+        <button type="button" class="ui-iconbtn" aria-label="Zurück" onClick={onCancel}>
+          <IconBack />
+        </button>
+        <div>
+          <p class="fuenfnulleins-entry__kicker">
+            {side.name} · {cat.title}
+          </p>
+          <h2 class="fuenfnulleins-entry__name">{entry.name}</h2>
+        </div>
+      </div>
+      <div class="fuenfnulleins-entry__look">
+        <a href={transfermarktUrl(entry.name)} target="_blank" rel="noopener noreferrer">
+          Transfermarkt <IconExternal size={15} />
+        </a>
+        <a href={wiki} target="_blank" rel="noopener noreferrer">
+          Wikipedia <IconExternal size={15} />
+        </a>
+        {suggestion !== null && (
+          <button
+            type="button"
+            class="fuenfnulleins-entry__sugg"
+            onClick={() => {
+              sfx.select();
+              onVal(String(suggestion));
+            }}
+          >
+            Datenbank: <b>{suggestion}</b>
+          </button>
+        )}
+      </div>
+      <p class="fuenfnulleins-entry__help">
+        Zahl nachschlagen und eintippen ({cat.unit || 'Wert'}).{cat.hint ? ` ${cat.hint}` : ''}
+        {suggestion !== null && dbVersion ? ` Datenbank-Stand ${dbVersion} – bitte prüfen.` : ''}
+      </p>
+      <div class={`fuenfnulleins-entry__display ${status.cls}`}>
+        <span class="fuenfnulleins-entry__num">{val || '0'}</span>
+        <span class="fuenfnulleins-entry__status">{status.txt}</span>
+      </div>
+      <Keypad value={val} onChange={onVal} />
+    </div>
+  );
+}
+
+/** Aktionszeile der Zahleneingabe – steht als Footer im Spielrahmen (ersetzt den Wurf-Footer). */
+function EntryActions({
+  cat,
+  entry,
+  val,
+  onThrow,
+  onInvalid
+}: {
+  cat: Cat501;
+  entry: Entry;
+  val: string;
   onThrow: (v: number) => void;
   onInvalid: () => void;
 }) {
-  const [val, setVal] = useState('');
   const v = Number(val || 0);
-  const after = rest - v;
-  const status = !val
-    ? { cls: '', txt: `Rest ${rest}` }
-    : v > 180
-      ? { cls: 'is-bad', txt: 'Über 180 – zählt null' }
-      : after < -9
-        ? { cls: 'is-bad', txt: `Überworfen – Rest bleibt ${rest}` }
-        : after <= 0
-          ? { cls: 'is-win', txt: `Checkout! (${after})` }
-          : { cls: 'is-ok', txt: `Rest ${rest} → ${after}` };
-  const wiki = `https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(entry.name)}`;
   return (
-    <div class="fuenfnulleins-entry" role="dialog" aria-modal="true" style={{ ['--sc' as string]: side.color }}>
-      {/* Oben scrollt alles (Name, Links, Anzeige, Ziffernblock); die Aktionszeile unten bleibt fest sichtbar. */}
-      <div class="fuenfnulleins-entry__scroll">
-        <div class="fuenfnulleins-entry__head">
-          <div>
-            <p class="fuenfnulleins-entry__kicker">{cat.title}</p>
-            <h2 class="fuenfnulleins-entry__name">{entry.name}</h2>
-          </div>
-          <button type="button" class="ui-iconbtn" aria-label="Zurück" onClick={onCancel}>
-            <IconClose />
-          </button>
-        </div>
-        <div class="fuenfnulleins-entry__look">
-          <a href={transfermarktUrl(entry.name)} target="_blank" rel="noopener noreferrer">
-            Transfermarkt <IconExternal size={15} />
-          </a>
-          <a href={wiki} target="_blank" rel="noopener noreferrer">
-            Wikipedia <IconExternal size={15} />
-          </a>
-          {suggestion !== null && (
-            <button
-              type="button"
-              class="fuenfnulleins-entry__sugg"
-              onClick={() => {
-                sfx.select();
-                setVal(String(suggestion));
-              }}
-            >
-              Datenbank: <b>{suggestion}</b>
-            </button>
-          )}
-        </div>
-        <p class="fuenfnulleins-entry__help">
-          Zahl nachschlagen und eintippen ({cat.unit || 'Wert'}).{cat.hint ? ` ${cat.hint}` : ''}
-          {suggestion !== null && dbVersion ? ` Datenbank-Stand ${dbVersion} – bitte prüfen.` : ''}
-        </p>
-        <div class={`fuenfnulleins-entry__display ${status.cls}`}>
-          <span class="fuenfnulleins-entry__num">{val || '0'}</span>
-          <span class="fuenfnulleins-entry__status">{status.txt}</span>
-        </div>
-        <Keypad value={val} onChange={setVal} />
-      </div>
-      <div class="fuenfnulleins-entry__actions">
-        <Button variant="danger" size="lg" onClick={onInvalid}>
-          <span class="fuenfnulleins-entry__btn">
-            <b>Passt nicht</b>
-            <small>zählt 0</small>
-          </span>
-        </Button>
-        <Button size="lg" disabled={!val} onClick={() => onThrow(v)} icon={<IconCheck size={26} />}>
-          <span class="fuenfnulleins-entry__btn">
-            <b>Bestätigen</b>
-            <small>{val ? `${v} ${cat.unit || 'Punkte'} für ${entry.name}` : 'erst Zahl eintippen'}</small>
-          </span>
-        </Button>
-      </div>
-    </div>
+    <>
+      <Button variant="danger" size="lg" class="fuenfnulleins-entry__no" onClick={onInvalid}>
+        <span class="fuenfnulleins-entry__btn">
+          <b>Passt nicht</b>
+          <small>zählt 0</small>
+        </span>
+      </Button>
+      <Button size="lg" class="fuenfnulleins-entry__ok" disabled={!val} onClick={() => onThrow(v)} icon={<IconCheck size={26} />}>
+        <span class="fuenfnulleins-entry__btn">
+          <b>Bestätigen</b>
+          <small>{val ? `${v} ${cat.unit || 'Punkte'} für ${entry.name}` : 'erst Zahl eintippen'}</small>
+        </span>
+      </Button>
+    </>
   );
 }
 
