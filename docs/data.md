@@ -63,7 +63,7 @@ Kompakte Arrays (Typen: `src/data/format.ts`), eine Zeile pro Datensatz; die Lau
 | `scripts/data/curated.mjs` | Ligen (QIDs), Kurznamen + Farben von ~240 bekannten Vereinen, Länder-Sonderfälle |
 | `scripts/data/seed.mjs` | kleiner handkuratierter Notfall-Datensatz (künstliche IDs) |
 | `scripts/data/lib/*` | SPARQL-/API-Client (Drosselung, Retries, Cache), Format-Encoder, Vereins-Hilfen |
-| `.github/workflows/data.yml` | wöchentlich Mo 03:17 UTC + manuell: bauen → prüfen → nur bei Änderung committen → `deploy.yml` anstoßen |
+| `.github/workflows/data.yml` | nur manuell (Wochenlauf abgeschaltet): bauen → prüfen → nur bei Änderung committen → `deploy.yml` anstoßen |
 
 Ablauf von `build.mjs`:
 1. Vereine im Umfeld der 20 Ligen: `P118` (Liga) + Teilnehmer aller Saisons (`P3450`/`P1923`).
@@ -83,11 +83,10 @@ node scripts/data/check.mjs .tmp/football.json && cp .tmp/football.json public/d
 Auf GitHub: Actions → „Fußball-Datenbank aktualisieren“ → *Run workflow*. Läuft ca. 4,5 Std. mit `--no-cache` (Testlauf: 4 Std. 32 Min.; Wikidata drosselt), Job-Limit `timeout-minutes: 350` (GitHub-Maximum 360).
 
 ## Aktualisierung
-- **Wöchentlich, Montag 03:17 UTC** (`data.yml`, Cron `17 3 * * 1`) und manuell über Actions → *Run workflow*. Ablauf: bauen (`--no-cache`) → `check.mjs` → nur wenn sich der Inhalt (ohne Zeile 1 mit `version`/`generated`) ändert, wird `public/data/football.json` committet und `deploy.yml` angestoßen (nur auf `main`).
+- **Nur noch manuell** über Actions → *Run workflow* (`data.yml`); der frühere Wochenlauf (Cron `17 3 * * 1`) ist abgeschaltet, die App zeigt auf der Startseite den Datenstand an. Ablauf: bauen (`--no-cache`) → `check.mjs` → nur wenn sich der Inhalt (ohne Zeile 1 mit `version`/`generated`) ändert, wird `public/data/football.json` committet und `deploy.yml` angestoßen (nur auf `main`).
 - **Fehler lassen die alten Daten stehen:** Schlägt Bau oder Prüfung fehl (oder läuft der Job in das Zeitlimit), endet der Job vor dem Commit. Vor dem Commit wird der Branch aktualisiert, weil er während der Stunden dauernden Bauzeit weitergekommen sein kann; der Push wird bis zu dreimal wiederholt.
 - **Wie die App neue Daten bekommt:** Die Datei liegt im Service-Worker-Cache `abseitsfalle-data` (`StaleWhileRevalidate`, `vite.config.ts`). Beim ersten Start nach dem Deployment liefert der Cache noch den alten Stand und lädt im Hintergrund den neuen; **ab dem übernächsten App-Start** sind die neuen Daten da (der Datenstand steht z. B. im 501-Hinweis „Aus der Datenbank (Stand …)“).
 - **Grenzen der Aktualität:** Die Statistiken aktiver Spieler (Einsätze, Tore, Länderspiele) stammen aus Wikidata und sind nur so aktuell, wie die Wikipedia-Infoboxen gepflegt werden – frisch geschossene Tore stehen oft erst mit Verzögerung drin. Neue Spieler erscheinen erst, wenn Wikidata sie führt.
-- GitHub schaltet Cron-Workflows nach 60 Tagen ohne Repository-Aktivität ab; die wöchentlichen Daten-Commits halten das Repository aktiv, bei einer Pause ggf. in Actions wieder aktivieren.
 
 ## Bekannte Lücken
 - Griechische Super League: Wikidata kennt für die aktuelle Saison nur wenige Teilnehmer (Olympiakos, PAOK, AEK ohne Liga-Zuordnung) – die Liga ist dünn besetzt.

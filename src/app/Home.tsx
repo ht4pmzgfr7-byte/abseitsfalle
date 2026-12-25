@@ -3,6 +3,7 @@ import { go } from '@/core/nav';
 import { roster } from '@/core/roster';
 import { soundOn, toggleSound } from '@/core/audio';
 import { CATEGORY_LABEL, type GameCategory } from '@/core/types';
+import { useDb } from '@/data';
 import { GAMES } from '@/games';
 import { IconButton, IconChevron, IconMute, IconSound, IconUsers, Jersey, Button } from '@/ui';
 import { sfx } from '@/core/audio';
@@ -25,8 +26,14 @@ function OffsideFlag() {
   );
 }
 
+function datumDe(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+}
+
 export function Home() {
   const players = roster.value;
+  const db = useDb();
   return (
     <div class="app-page app-home">
       <header class="app-home__bar">
@@ -98,7 +105,9 @@ export function Home() {
       ))}
 
       <footer class="app-foot">
-        <p>Spielerdaten: Wikidata (CC0), wöchentlich aktualisiert. Wappen sind eigene Entwürfe in Vereinsfarben.</p>
+        <p>
+          Spielerdaten: Wikidata (CC0){db ? <>, Stand <b>{datumDe(db.version)}</b></> : ''}. Wappen sind eigene Entwürfe in Vereinsfarben.
+        </p>
       </footer>
     </div>
   );
