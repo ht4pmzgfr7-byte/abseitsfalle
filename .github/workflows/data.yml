@@ -24,7 +24,9 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # Der Lauf mit --no-cache dauerte zuletzt 4 Std. 32 Min.; GitHub erlaubt höchstens 360 Minuten pro Job.
+    # Bei Zeitüberschreitung oder Fehler bricht der Job vor dem Commit ab – die alten Daten bleiben.
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,6 +42,9 @@ jobs:
       - name: Übernehmen, wenn sich Inhalte geändert haben
         id: commit
         run: |
+          # Der Bau dauert Stunden – inzwischen kann der Branch weitergekommen sein. Erst aktualisieren, dann vergleichen.
+          branch="${GITHUB_REF_NAME}"
+          git pull --ff-only origin "$branch"
           # Vergleich ohne Zeitstempel-Zeile (version/generated ändern sich bei jedem Lauf)
           strip() { tail -n +2 "$1"; }
           if [ -f public/data/football.json ] && cmp -s <(strip .tmp/football.json) <(strip public/data/football.json); then
@@ -53,11 +58,20 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add public/data/football.json
           git commit -m "Daten: Fußball-Datenbank aktualisiert ($(date -u +%Y-%m-%d))"
-          git push
-          echo "changed=true" >> "$GITHUB_OUTPUT"
+          # Push mit Wiederholung: bei zwischenzeitlichen Pushes anderer erst rebasen (nur diese eine Datei ist betroffen)
+          for try in 1 2 3; do
+            if git push origin "HEAD:$branch"; then
+              echo "changed=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            git pull --rebase origin "$branch"
+          done
+          echo "Push fehlgeschlagen" >&2
+          exit 1
 
       - name: Deployment anstoßen
-        if: steps.commit.outputs.changed == 'true'
+        # Nur auf main: Testläufe auf anderen Branches sollen nicht auf Pages veröffentlicht werden.
+        if: steps.commit.outputs.changed == 'true' && github.ref_name == 'main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh workflow run deploy.yml --ref "${{ github.ref_name }}"
