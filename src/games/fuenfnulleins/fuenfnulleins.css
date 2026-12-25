@@ -784,6 +784,16 @@
 .fuenfnulleins-entry__display.is-win .fuenfnulleins-entry__status {
   color: var(--gelb);
 }
+.fuenfnulleins-entry__tag {
+  position: absolute;
+  top: 7px;
+  left: 10px;
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gelb);
+  opacity: 0.85;
+}
 /* Footer-Buttons der Eingabe: „Passt nicht“ schmal, „Bestätigen“ breit */
 .fuenfnulleins .ui-frame__foot .fuenfnulleins-entry__no {
   flex: 1;

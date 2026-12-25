@@ -5,7 +5,7 @@ import type { GameProps, Side } from '@/core/types';
 import { sfx } from '@/core/audio';
 import { pick, shuffle } from '@/core/random';
 import { normalize, transfermarktUrl, useDb } from '@/data';
-import type { ClubRec, FootballDb, PlayerRec } from '@/data';
+import type { ClubRec, PlayerRec } from '@/data';
 import {
   askClub,
   askPlayer,
@@ -32,6 +32,7 @@ import {
   useCountdown
 } from '@/ui';
 import { BULL_QUESTIONS, CATEGORIES, type Cat501, type ObjKind } from './content';
+import { dbRuleNote, dbValue, type DbSuggestion } from './dbvalue';
 import { Dartboard, Keypad, ThrowFx, TweenNumber, type FxKind, type ThrowFxReq } from './Board';
 
 type Scoring = 'rest' | 'ueberschuss' | 'legs';
@@ -64,6 +65,8 @@ interface Entry {
   key: string;
   player?: PlayerRec;
   club?: ClubRec;
+  /** Zahl aus der Datenbank (falls vorhanden); belegt die Eingabe vor */
+  sugg?: DbSuggestion | null;
 }
 
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -74,24 +77,6 @@ function legPoints(scoring: Scoring, leg: Leg, winner: string): { points: number
   if (scoring === 'ueberschuss') return { points: 10 - overshoot, overshoot };
   const others = leg.order.filter((id) => id !== winner).reduce((s, id) => s + Math.max(0, leg.rests[id]), 0);
   return { points: others, overshoot };
-}
-
-function dbSuggest(db: FootballDb | null, cat: Cat501, e: Entry): number | null {
-  if (!db || !cat.db) return null;
-  const src = cat.db;
-  const p = e.player;
-  if (!p) return null;
-  if (src.kind === 'caps') return p.caps ?? null;
-  if (src.kind === 'intlGoals') return p.intlGoals ?? null;
-  if (src.kind === 'born2') return p.born ? p.born % 100 : null;
-  if (src.kind === 'clubCount') return p.stints.length ? db.clubCount(p) * 10 : null;
-  const club = db.searchClubs(src.club, { limit: 1 })[0];
-  if (!club) return null;
-  const st = p.stints.filter((s) => s.club === club.id);
-  if (!st.length) return null;
-  const key = src.kind === 'clubApps' ? 'apps' : 'goals';
-  if (st.some((s) => s[key] === undefined || (s[key] as number) < 0)) return null;
-  return st.reduce((sum, s) => sum + (s[key] as number), 0);
 }
 
 const OBJ_OPTS: { value: ObjKind; label: string }[] = [
@@ -126,6 +111,8 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
   const [undo, setUndo] = useState<{ leg: Leg; results: LegResult[]; phase: Phase }[]>([]);
   const [entry, setEntry] = useState<Entry | null>(null);
   const [val, setVal] = useState('');
+  /** true = Wert kommt unverändert aus der Datenbank: die nächste Ziffer ersetzt ihn */
+  const [fresh, setFresh] = useState(false);
   const [fx, setFx] = useState<ThrowFxReq | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -188,8 +175,10 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
       return;
     }
     sfx.select();
-    setVal('');
-    setEntry(e);
+    const sugg = db ? dbValue(db, leg.cat.db, e.player) : null;
+    setVal(sugg ? String(sugg.value) : '');
+    setFresh(!!sugg);
+    setEntry({ ...e, sugg });
   };
 
   const commit = (value: number, obj: string, forced?: 'passt' | 'aus' | 'zeit', key?: string) => {
@@ -409,9 +398,16 @@ export default function Game({ sides, settings, onExit, onFinish }: GameProps) {
           rest={leg!.rests[active!.id]}
           side={active!}
           val={val}
-          suggestion={dbSuggest(db, leg!.cat, entry!)}
+          fresh={fresh}
           dbVersion={db?.version}
-          onVal={setVal}
+          onVal={(v) => {
+            setVal(v);
+            setFresh(false);
+          }}
+          onReset={() => {
+            setVal(String(entry!.sugg?.value ?? ''));
+            setFresh(true);
+          }}
           onCancel={() => setEntry(null)}
         />
       ) : (
@@ -780,9 +776,10 @@ function EntryBody({
   rest,
   side,
   val,
-  suggestion,
+  fresh,
   dbVersion,
   onVal,
+  onReset,
   onCancel
 }: {
   entry: Entry;
@@ -790,12 +787,14 @@ function EntryBody({
   rest: number;
   side: Side;
   val: string;
-  suggestion: number | null;
+  fresh: boolean;
   dbVersion?: string;
   onVal: (v: string) => void;
+  onReset: () => void;
   onCancel: () => void;
 }) {
   const status = entryStatus(val, rest);
+  const sugg = entry.sugg ?? null;
   const wiki = `https://de.wikipedia.org/w/index.php?search=${encodeURIComponent(entry.name)}`;
   return (
     <div class="fuenfnulleins-entry" style={{ ['--sc' as string]: side.color }}>
@@ -817,28 +816,32 @@ function EntryBody({
         <a href={wiki} target="_blank" rel="noopener noreferrer">
           Wikipedia <IconExternal size={15} />
         </a>
-        {suggestion !== null && (
+        {sugg && val !== String(sugg.value) && (
           <button
             type="button"
             class="fuenfnulleins-entry__sugg"
             onClick={() => {
               sfx.select();
-              onVal(String(suggestion));
+              onReset();
             }}
           >
-            Datenbank: <b>{suggestion}</b>
+            Zurück auf <b>{sugg.value}</b>
           </button>
         )}
       </div>
       <p class="fuenfnulleins-entry__help">
-        Zahl nachschlagen und eintippen ({cat.unit || 'Wert'}).{cat.hint ? ` ${cat.hint}` : ''}
-        {suggestion !== null && dbVersion ? ` Datenbank-Stand ${dbVersion} – bitte prüfen.` : ''}
+        {sugg
+          ? `Aus der Datenbank${dbVersion ? ` (Stand ${dbVersion})` : ''} – bei Zweifel korrigieren.`
+          : 'Keine Datenbankzahl – bitte nachschlagen.'}
+        {sugg ? ` ${[sugg.note, dbRuleNote(cat.db)].filter(Boolean).join(' ')}` : ''}
+        {cat.hint ? ` ${cat.hint}` : ''}
       </p>
       <div class={`fuenfnulleins-entry__display ${status.cls}`}>
+        {fresh && <span class="fuenfnulleins-entry__tag">Datenbank</span>}
         <span class="fuenfnulleins-entry__num">{val || '0'}</span>
         <span class="fuenfnulleins-entry__status">{status.txt}</span>
       </div>
-      <Keypad value={val} onChange={onVal} />
+      <Keypad value={val} onChange={onVal} replace={fresh} />
     </div>
   );
 }

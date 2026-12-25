@@ -10,7 +10,11 @@ export type DbSource =
   | { kind: 'born2' }
   | { kind: 'clubCount' }
   | { kind: 'clubApps'; club: string }
-  | { kind: 'clubGoals'; club: string };
+  | { kind: 'clubGoals'; club: string }
+  /** Summe der Ligaspiele/-tore bei allen Vereinen, die heute in der Liga (Schlüssel wie 'bl1') spielen – Näherung */
+  | { kind: 'leagueApps'; league: string; gkOnly?: boolean }
+  | { kind: 'leagueGoals'; league: string }
+  | { kind: 'outsideEurope' };
 
 export interface Cat501 {
   id: string;
@@ -36,25 +40,25 @@ export const CATEGORIES: Cat501[] = [
   { id: 'intlgoals', title: 'Länderspieltore', detail: 'Tore eines Spielers für seine A-Nationalmannschaft.', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore', db: { kind: 'intlGoals' } },
   { id: 'jahrgang', title: 'Jahrgang', detail: 'Die letzten zwei Ziffern des Geburtsjahres (1987 → 87, 2003 → 3).', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Punkte', db: { kind: 'born2' } },
   { id: 'vereine', title: 'Profivereine × 10', detail: 'Anzahl verschiedener Profivereine eines Spielers mal zehn (Leihen zählen mit).', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Punkte', hint: 'Vereine zählen, dann × 10.', db: { kind: 'clubCount' } },
-  { id: 'bl-spiele-tw', title: 'Bundesligaspiele von Torhütern', detail: 'Nur Torhüter, nur Spiele in der Bundesliga.', obj: 'player', objLabel: 'Torwart', start: 501, unit: 'Spiele' },
-  { id: 'bl-tore', title: 'Bundesliga-Tore', detail: 'Tore eines Spielers, nur in der 1. Bundesliga.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Tore' },
+  { id: 'bl-spiele-tw', title: 'Bundesligaspiele von Torhütern', detail: 'Nur Torhüter, nur Spiele in der Bundesliga.', obj: 'player', objLabel: 'Torwart', start: 501, unit: 'Spiele', db: { kind: 'leagueApps', league: 'bl1', gkOnly: true } },
+  { id: 'bl-tore', title: 'Bundesliga-Tore', detail: 'Tore eines Spielers, nur in der 1. Bundesliga.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Tore', db: { kind: 'leagueGoals', league: 'bl1' } },
   { id: 'bl-zunull', title: 'Zu-null-Spiele in der Bundesliga', detail: 'Torhüter: Bundesligaspiele ohne Gegentor.', obj: 'player', objLabel: 'Torwart', start: 301, unit: 'Spiele' },
   { id: 'bl-vorlagen', title: 'Bundesliga-Vorlagen', detail: 'Torvorlagen eines Spielers in der Bundesliga (laut Transfermarkt).', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Vorlagen' },
   { id: 'bl-gelb', title: 'Gelbe Karten in der Bundesliga', detail: 'Gelbe Karten eines Spielers in der Bundesliga (Gelb-Rot zählt nicht).', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Karten' },
-  { id: 'werder', title: 'Spiele für Werder Bremen', detail: 'Pflichtspiele eines Spielers für den SV Werder Bremen.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Werder Bremen' } },
-  { id: 'hsv', title: 'Spiele für den HSV', detail: 'Pflichtspiele eines Spielers für den Hamburger SV.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Hamburger SV' } },
-  { id: 'heidenheim', title: 'Spiele für Heidenheim', detail: 'Pflichtspiele eines Spielers für den 1. FC Heidenheim.', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Spiele', db: { kind: 'clubApps', club: 'Heidenheim' } },
-  { id: 'bayern', title: 'Spiele für den FC Bayern', detail: 'Pflichtspiele eines Spielers für den FC Bayern München.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Bayern München' } },
-  { id: 'bvb', title: 'Spiele für den BVB', detail: 'Pflichtspiele eines Spielers für Borussia Dortmund.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Borussia Dortmund' } },
-  { id: 'gladbach', title: 'Spiele für Gladbach', detail: 'Pflichtspiele eines Spielers für Borussia Mönchengladbach.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Mönchengladbach' } },
-  { id: 'schalke-tore', title: 'Tore für Schalke 04', detail: 'Pflichtspieltore eines Spielers für den FC Schalke 04.', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore', db: { kind: 'clubGoals', club: 'Schalke 04' } },
-  { id: 'koeln-tore', title: 'Tore für den 1. FC Köln', detail: 'Pflichtspieltore eines Spielers für den 1. FC Köln.', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore', db: { kind: 'clubGoals', club: '1. FC Köln' } },
+  { id: 'werder', title: 'Spiele für Werder Bremen', detail: 'Ligaspiele eines Spielers für den SV Werder Bremen.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Werder Bremen' } },
+  { id: 'hsv', title: 'Spiele für den HSV', detail: 'Ligaspiele eines Spielers für den Hamburger SV.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Hamburger SV' } },
+  { id: 'heidenheim', title: 'Spiele für Heidenheim', detail: 'Ligaspiele eines Spielers für den 1. FC Heidenheim.', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Spiele', db: { kind: 'clubApps', club: 'Heidenheim' } },
+  { id: 'bayern', title: 'Spiele für den FC Bayern', detail: 'Ligaspiele eines Spielers für den FC Bayern München.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Bayern München' } },
+  { id: 'bvb', title: 'Spiele für den BVB', detail: 'Ligaspiele eines Spielers für Borussia Dortmund.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Borussia Dortmund' } },
+  { id: 'gladbach', title: 'Spiele für Gladbach', detail: 'Ligaspiele eines Spielers für Borussia Mönchengladbach.', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele', db: { kind: 'clubApps', club: 'Mönchengladbach' } },
+  { id: 'schalke-tore', title: 'Tore für Schalke 04', detail: 'Ligatore eines Spielers für den FC Schalke 04.', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore', db: { kind: 'clubGoals', club: 'Schalke 04' } },
+  { id: 'koeln-tore', title: 'Tore für den 1. FC Köln', detail: 'Ligatore eines Spielers für den 1. FC Köln.', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore', db: { kind: 'clubGoals', club: '1. FC Köln' } },
   { id: 'cl-spiele', title: 'Champions-League-Spiele', detail: 'Einsätze eines Spielers in der Champions League (ohne Qualifikation).', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Spiele' },
   { id: 'cl-tore', title: 'Champions-League-Tore', detail: 'Tore eines Spielers in der Champions League (ohne Qualifikation).', obj: 'player', objLabel: 'Spieler', start: 201, unit: 'Tore' },
-  { id: 'pl-tore', title: 'Premier-League-Tore', detail: 'Tore eines Spielers in der Premier League (seit 1992).', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Tore' },
+  { id: 'pl-tore', title: 'Premier-League-Tore', detail: 'Tore eines Spielers in der Premier League (seit 1992).', obj: 'player', objLabel: 'Spieler', start: 501, unit: 'Tore', db: { kind: 'leagueGoals', league: 'pl' } },
   { id: 'wm-spiele', title: 'Spiele bei Weltmeisterschaften', detail: 'Einsätze eines Spielers bei WM-Endrunden.', obj: 'player', objLabel: 'Spieler', start: 101, unit: 'Spiele' },
   { id: 'em-spiele', title: 'Spiele bei Europameisterschaften', detail: 'Einsätze eines Spielers bei EM-Endrunden.', obj: 'player', objLabel: 'Spieler', start: 101, unit: 'Spiele' },
-  { id: 'ausserhalb', title: 'Spiele außerhalb Europas', detail: 'Pflichtspiele eines Spielers für Vereine außerhalb Europas.', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Spiele' },
+  { id: 'ausserhalb', title: 'Spiele außerhalb Europas', detail: 'Ligaspiele eines Spielers für Vereine außerhalb Europas.', obj: 'player', objLabel: 'Spieler', start: 301, unit: 'Spiele', db: { kind: 'outsideEurope' } },
   { id: 'bl-siege', title: 'Bundesliga-Siege', detail: 'Siege eines Vereins in der ewigen Tabelle der Bundesliga.', obj: 'club', objLabel: 'Verein', start: 501, unit: 'Siege' },
   { id: 'mitglieder', title: 'Vereinsmitglieder ÷ 1000', detail: 'Mitglieder eines Vereins in Tausend, abgerundet.', obj: 'club', objLabel: 'Verein', start: 501, unit: 'Tsd. Mitglieder', hint: 'Mitglieder ÷ 1000, abrunden.' },
   { id: 'cl-siege', title: 'Siege in der Champions League', detail: 'Gewonnene Spiele eines Vereins in der Champions League seit 1992.', obj: 'club', objLabel: 'Verein', start: 501, unit: 'Siege' },

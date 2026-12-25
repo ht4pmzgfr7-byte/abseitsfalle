@@ -158,11 +158,13 @@ export function TweenNumber({ value, ms = 650 }: { value: number; ms?: number })
 }
 
 /** Ziffernblock wie am Darts-Zähler. */
-export function Keypad({ value, onChange, max = 4 }: { value: string; onChange: (v: string) => void; max?: number }) {
+/** replace: Der Wert ist nur vorbelegt (z. B. aus der Datenbank) – die nächste Ziffer ersetzt ihn, statt anzuhängen. */
+export function Keypad({ value, onChange, max = 4, replace = false }: { value: string; onChange: (v: string) => void; max?: number; replace?: boolean }) {
   const press = (k: string) => {
     sfx.tap();
     if (k === 'del') onChange(value.slice(0, -1));
     else if (k === 'clr') onChange('');
+    else if (replace) onChange(k);
     else if (value.length < max) onChange(value === '0' ? k : value + k);
   };
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clr', '0', 'del'];
