@@ -1,6 +1,6 @@
 # Fußball-Datenbank
 
-**Stand: 2026-12-21 – VOLLE DATENBANK** aus Wikidata: 27.022 Spieler, 9.151 Vereine (20 Ligen), 171.259 Stationen, 12.818 Spieler mit Länderspielen, 5,7 MB (≈ 2,1 MB gzip). Wird wöchentlich durch `data.yml` aktualisiert.
+**Stand: 2026-12-21 – VOLLE DATENBANK** aus Wikidata: 27.022 Spieler, 9.151 Vereine (20 Ligen), 171.259 Stationen, 12.818 Spieler mit Länderspielen, 5,7 MB (≈ 2,1 MB gzip). Wird bei Bedarf manuell über `data.yml` aktualisierbar (kein automatischer Wochenlauf).
 
 Besitzer: Daten-Agent. Quelle: [Wikidata](https://www.wikidata.org) (CC0, frei nutzbar ohne Namensnennungspflicht).
 Spiele greifen nur über `@/data` zu – nie direkt auf die JSON-Datei.
